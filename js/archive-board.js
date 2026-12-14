@@ -16,7 +16,15 @@
         "Ubistvo medicinske sestre u Specijalnoj bolnici za psihijatrijske bolesti „Kovin“."
     },
     { id: "c2", title: "Slučaj zatvoren", playable: false, blank: true },
-    { id: "c3", title: "Ubistvo na Alpima", playable: false },
+    {
+      id: "c3",
+      title: "Ubistvo na Alpima",
+      playable: true,
+      code: "ALPS-303",
+      href: "case3/slucaj3.html",
+      intro:
+        "Ubistvo na Alpima (šifra ALPS-303). Hotel Amadeus — Göstling an der Ybbs. Predmet u pripremi."
+    },
     {
       id: "c4",
       title: "Nestali profesor",
