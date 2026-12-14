@@ -23,7 +23,7 @@
       code: "ALPS-303",
       href: "case3/slucaj3.html",
       intro:
-        "Ubistvo na Alpima (šifra ALPS-303). Hotel Amadeo — Gestling na Ibsu. Telo Jelene Branković pronađeno u sobi 233."
+        "Ubistvo na Alpima — predmet ALPS-303. Hotel Amadeo — Gestling na Ibsu. Telo Jelene Branković pronađeno u sobi 233."
     },
     {
       id: "c4",
@@ -32,7 +32,7 @@
       code: "DENZ-121",
       href: "case4/slucaj4.html",
       intro:
-        "Nestali profesor — ubistvo Dejana Jovanovića (šifra DENZ-121). Svi dokazi na stolu; rešenje tekstom / izborom osumnjičenog."
+        "Nestali profesor — ubistvo Dejana Jovanovića (predmet DENZ-121). Svi dokazi na stolu; rešenje tekstom / izborom osumnjičenog."
     },
     { id: "c5", title: "Slučaj zatvoren", playable: false, blank: true },
     { id: "c6", title: "Ubistvo u parku", playable: false },
@@ -44,7 +44,7 @@
       code: "FPI-477",
       href: "case8/slucaj8.html",
       intro:
-        "Nestala Sandra Suzanova — predmet nestanka (šifra FPI-477)."
+        "Nestala Sandra Suzanova — predmet nestanka FPI-477."
     },
     { id: "c9", title: "Slučaj zatvoren", playable: false, blank: true },
     { id: "c10", title: "Mafijaški obračun", playable: false },
@@ -59,10 +59,10 @@
     { id: "c12", title: "Ubistvo Marije G.", playable: false }
   ];
 
-  var OPEN_LABEL = "Kod";
+  var OPEN_LABEL = "Oznaka predmeta";
   var INTRO_ACCESS_NOTE =
-    "Dodatno: treba ti pristup fajlovima. Ako ti je slučaj dodeljen, verovatno ti je šifra prosleđena mejlom ili SMS-om.";
-  /* FPI-477 (Sandra): personalized access note instead of email/SMS line */
+    "Dodatno: treba ti pristup fajlovima. Ako ti je predmet dodeljen, otvori ga oznakom predmeta sa table.";
+  /* FPI-477 (Sandra): personalized access note */
   var INTRO_ACCESS_NOTE_SANDRA = "igra personalizovana posebna dozvola";
   /* Plain faces only — wax seal is always the overlay (never baked into art) */
   var ART_PLAIN = "img/drawer-face-plain.png";
@@ -275,7 +275,7 @@
       isPlayable
         ? unlocked
           ? caseInfo.title + " — otvori predmet"
-          : caseInfo.title + " — unesi pristupni kod"
+          : caseInfo.title + " — otvori predmet"
         : isBlank
           ? "Prazna fioka — zaključano"
           : caseInfo.title + " — zaključano"
@@ -294,7 +294,7 @@
       codeFrame.className = "drawer-label-code";
       codeFrame.innerHTML =
         '<p class="drawer-title-prompt" hidden>' + OPEN_LABEL + "</p>" +
-        '<input type="text" autocomplete="off" spellcheck="false" placeholder="kod" aria-label="Pristupni kod">' +
+        '<input type="text" autocomplete="off" spellcheck="false" placeholder="oznaka predmeta" aria-label="Oznaka predmeta">' +
         '<div class="plate-actions">' +
         '<button type="button" class="submit-code">Otvori</button>' +
         "</div>" +
@@ -314,7 +314,7 @@
           openCase(caseInfo.href);
           return;
         }
-        error.textContent = "Pogrešan kod.";
+        error.textContent = "Pogrešna oznaka predmeta.";
         input.focus();
         input.select();
       }
