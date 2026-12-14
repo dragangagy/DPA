@@ -36,7 +36,7 @@
       code: "FPI-477",
       href: "case8/slucaj8.html",
       intro:
-        "Nestala Sandra Suzanova — predmet nestanka (šifra FPI-477). Dossier i dokazi u ovoj arhivi još nisu kompletni."
+        "Nestala Sandra Suzanova — predmet nestanka (šifra FPI-477)."
     },
     { id: "c9", title: "Slučaj zatvoren", playable: false, blank: true },
     { id: "c10", title: "Mafijaški obračun", playable: false },
