@@ -1,3 +1,5 @@
+﻿Live (GitHub Pages): https://dragangagy.github.io/DPA/
+
 DPA — Detektivska privatna agencija (four-case pack)
 
 Open: index.html (login) -> index-main.html (archive board)
