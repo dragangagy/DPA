@@ -54,6 +54,8 @@
   var OPEN_LABEL = "Kod";
   var INTRO_ACCESS_NOTE =
     "Dodatno: treba ti pristup fajlovima. Ako ti je slučaj dodeljen, verovatno ti je šifra prosleđena mejlom ili SMS-om.";
+  /* FPI-477 (Sandra): personalized access note instead of email/SMS line */
+  var INTRO_ACCESS_NOTE_SANDRA = "igra personalizovana posebna dozvola";
   /* Plain faces only — wax seal is always the overlay (never baked into art) */
   var ART_PLAIN = "img/drawer-face-plain.png";
   var ART_SEALED = ART_PLAIN;
@@ -167,7 +169,7 @@
     introPanel.querySelector(".drawer-zoom-intro-lead").textContent =
       caseInfo.intro || caseInfo.title;
     introPanel.querySelector(".drawer-zoom-intro-ps-body").textContent =
-      INTRO_ACCESS_NOTE;
+      caseInfo.id === "c8" ? INTRO_ACCESS_NOTE_SANDRA : INTRO_ACCESS_NOTE;
     document.body.appendChild(introPanel);
   }
 
