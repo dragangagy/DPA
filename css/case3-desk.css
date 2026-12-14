@@ -77,6 +77,54 @@
   color: #2a3344;
 }
 
+.alps-stub__people,
+.alps-stub__phase {
+  margin: 0 0 1.1rem;
+}
+
+.alps-stub__people h2,
+.alps-stub__phase h2 {
+  margin: 0 0 0.4rem;
+  font: 700 0.95rem/1.2 Barlow, sans-serif;
+  color: #6a3a2a;
+}
+
+.alps-stub__people ul,
+.alps-stub__phase ul {
+  margin: 0 0 0.65rem;
+  padding-left: 1.15rem;
+  font: 400 0.9rem/1.45 Barlow, sans-serif;
+  color: #2a3344;
+}
+
+.alps-stub__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.55rem;
+  margin: 0.35rem 0 0.25rem;
+}
+
+.alps-stub__fig {
+  margin: 0;
+  background: #fff;
+  border: 1px solid rgba(40, 50, 70, 0.16);
+  padding: 0.25rem;
+}
+
+.alps-stub__fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 14rem;
+  object-fit: contain;
+}
+
+.alps-stub__note {
+  margin: 0 0 1rem;
+  font: 500 0.88rem/1.4 Barlow, sans-serif;
+  color: #5a3a2e;
+}
+
 .alps-stub__back {
   display: inline-block;
   font: 600 0.92rem/1.2 Barlow, sans-serif;

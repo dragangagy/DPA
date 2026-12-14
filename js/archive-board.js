@@ -23,7 +23,7 @@
       code: "ALPS-303",
       href: "case3/slucaj3.html",
       intro:
-        "Ubistvo na Alpima (šifra ALPS-303). Hotel Amadeus — Göstling an der Ybbs. Predmet u pripremi."
+        "Ubistvo na Alpima (šifra ALPS-303). Hotel Amadeo — Gestling na Ibsu. Telo Jelene Branković pronađeno u sobi 233."
     },
     {
       id: "c4",
