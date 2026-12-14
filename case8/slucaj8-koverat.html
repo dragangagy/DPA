@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPI-477 — Koverat</title>
+  <script>
+    (function () {
+      var q = /[?&]faza=(\d+)/.exec(location.search || "");
+      var id = q ? parseInt(q[1], 10) : 0;
+      var target = "slucaj8.html";
+      if (id >= 1 && id <= 5) {
+        target += "?view=" + id;
+      }
+      location.replace(target);
+    })();
+  </script>
+</head>
+<body class="background-dark">
+  <p style="color:#d7e4e8;padding:2rem;font-family:sans-serif">
+    Preusmeravanje na radni sto…
+    <a href="slucaj8.html" style="color:#f9ce05">Otvori FPI-477</a>
+  </p>
+</body>
+</html>

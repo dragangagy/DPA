@@ -1,0 +1,147 @@
+/* ST119 laptop lock — zoomed overlay with Unos lozinke */
+.st119-laptop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.88);
+}
+
+.st119-laptop-overlay.is-open {
+  display: flex;
+}
+
+.st119-laptop-stage {
+  position: relative;
+  width: min(920px, 96vw);
+  max-height: 92vh;
+}
+
+.st119-laptop-stage img.st119-laptop-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 4px;
+  user-select: none;
+  pointer-events: none;
+}
+
+.st119-laptop-screen {
+  position: absolute;
+  /* Approx. screen area on case1/komp2.png (3/4 view) */
+  left: 28%;
+  top: 14%;
+  width: 44%;
+  height: 38%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: perspective(800px) rotateY(-6deg) rotateX(2deg);
+}
+
+.st119-laptop-panel {
+  width: 88%;
+  max-width: 260px;
+  padding: 0.65rem 0.7rem 0.75rem;
+  background: rgba(8, 14, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+
+.st119-laptop-panel h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2f2f2;
+  font-weight: 600;
+}
+
+.st119-laptop-panel label {
+  display: block;
+  margin: 0 0 0.3rem;
+  font-size: 0.72rem;
+  color: #b8c8d0;
+}
+
+.st119-laptop-panel input {
+  width: 100%;
+  padding: 0.4rem 0.5rem;
+  margin: 0 0 0.4rem;
+  border: 1px solid #4a606a;
+  border-radius: 3px;
+  background: #0a171c;
+  color: #fff;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.st119-laptop-panel .row {
+  display: flex;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.st119-laptop-panel button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #f9ce05;
+  border-radius: 3px;
+  background: #0a4a3a;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.st119-laptop-panel button.st119-laptop-cancel {
+  background: #1a2430;
+  border-color: #6a7a84;
+}
+
+.st119-laptop-panel .st119-error {
+  color: #ff8e8e;
+  min-height: 1em;
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+}
+
+.st119-laptop-close {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  z-index: 2;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid #f9ce05;
+  border-radius: 50%;
+  background: #0a4a3a;
+  color: #fff;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.st119-komp-hot {
+  cursor: zoom-in;
+}
+
+@media (max-width: 640px) {
+  .st119-laptop-screen {
+    left: 22%;
+    top: 12%;
+    width: 56%;
+    height: 42%;
+    transform: none;
+  }
+  .st119-laptop-panel {
+    max-width: none;
+  }
+}

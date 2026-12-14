@@ -1,0 +1,660 @@
+/* ROSE-922 — left-side dossier lepeza + lightbox (desk-fan style) */
+
+/* Victim rooms: polaroid profile top-left */
+.case11-polaroid {
+  position: absolute;
+  top: 2%;
+  left: -8%;
+  z-index: 7;
+  width: 320px; /* rose11v 377 × 0.85 */
+  max-width: 40%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: none;
+  transform: rotate(-3deg);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.case11-polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.case11-polaroid:hover,
+.case11-polaroid:focus-visible {
+  outline: none;
+  transform: rotate(-1deg) scale(1.04);
+  box-shadow: none;
+  filter: brightness(1.03);
+  z-index: 12;
+}
+
+.case11-fan {
+  position: absolute;
+  left: -12%;
+  bottom: 6%;
+  width: 220px;
+  height: 160px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Default landscape paper (witness izjave) */
+.case11-fan__sheet {
+  position: absolute;
+  left: 8px;
+  bottom: 10px;
+  width: 152px;
+  height: 112px;
+  margin: 0;
+  padding: 5px 6px;
+  box-sizing: border-box;
+  border: 1px solid rgba(40, 28, 16, 0.4);
+  background: #f4efe6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 20% 100%;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  overflow: hidden;
+}
+
+.case11-fan__sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  background: #f4efe6;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.case11-fan__sheet:hover,
+.case11-fan__sheet:focus-visible {
+  outline: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  filter: brightness(1.03);
+}
+
+.case11-fan__sheet.is-front {
+  box-shadow:
+    0 0 0 1px rgba(249, 206, 5, 0.25),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* Victim autopsy fan — start size ~50% of prior chrome (rose11dd) */
+.case11-fan--portrait {
+  width: 76px;
+  height: 90px;
+}
+
+.case11-fan--portrait .case11-fan__sheet {
+  width: 50px;
+  height: 64px;
+  /* rose11dd: no cream matte / white frame around autopsy sheets */
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.case11-fan--portrait .case11-fan__sheet img {
+  background: transparent;
+}
+
+/* Victim room scene backgrounds (replace shared conteiner12 art) */
+.conteiner12.case11-room--ana {
+  background-image: url("../img/bg-ana-apartment.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.conteiner12.case11-room--nada {
+  background-image: url("../img/bg-nada-woods.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.conteiner12.case11-room--ema {
+  background-image: url("../img/bg-ema-apartment.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+html.case11-lb-open,
+body.case11-lb-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.case11-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  background: rgba(4, 8, 10, 0.92);
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+}
+
+.case11-lb.is-open {
+  display: block;
+}
+
+.case11-lb__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(249, 206, 5, 0.55);
+  background: rgba(10, 30, 28, 0.9);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.case11-lb__zoom {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.9rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.case11-lb__zbtn {
+  min-width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.45rem;
+  border: 1px solid rgba(249, 206, 5, 0.45);
+  background: rgba(10, 30, 28, 0.9);
+  color: #f9ce05;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.case11-lb__zbtn[data-z="reset"] {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.case11-lb__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid rgba(249, 206, 5, 0.45);
+  background: rgba(10, 30, 28, 0.85);
+  color: #f9ce05;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.case11-lb__nav[hidden] {
+  display: none !important;
+}
+
+.case11-lb__nav--prev {
+  left: 0.75rem;
+}
+
+.case11-lb__nav--next {
+  right: 0.75rem;
+}
+
+.case11-lb__stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.case11-lb__viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.case11-lb__viewport.is-panning {
+  cursor: grabbing;
+}
+
+.case11-lb__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(98vw, 1680px);
+  max-height: min(92vh, 1180px);
+  object-fit: contain;
+  object-position: center center;
+  /* Transparent: novine PNG cutouts must not show cream/white frame */
+  background: transparent;
+  border: none;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  image-rendering: auto;
+}
+
+/* Autopsy 1088×1445 — CSS allows full; JS opens at scale 0.5, zoom to 1 */
+.case11-lb__img.case11-lb__img--portrait {
+  max-width: min(96vw, 1088px);
+  max-height: min(94vh, 1445px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center center;
+}
+
+/* Opaque paper sheets (izjave / zapisnici) keep cream desk matte */
+.case11-lb__img.case11-lb__img--paper {
+  background: #f4efe6;
+  border: 3px solid #1a1410;
+  box-shadow:
+    0 0 0 1px rgba(249, 206, 5, 0.22),
+    0 14px 44px rgba(0, 0, 0, 0.75);
+}
+
+.case11-lb__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin: 0;
+  padding: 0.35rem 0.75rem;
+  max-width: 92vw;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(245, 239, 230, 0.85);
+  background: rgba(4, 12, 10, 0.55);
+  border: 1px solid rgba(249, 206, 5, 0.2);
+  pointer-events: none;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+/* Policija — Mihajlo poštar izjava as landscape fan (same sheet size as witnesses) */
+.conteiner13 .case11-fan--policija {
+  left: auto;
+  bottom: auto;
+  width: 220px;
+  height: 160px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.conteiner13 .case11-fan--policija .case11-fan__sheet {
+  pointer-events: auto;
+  box-shadow:
+    0 0 0 1px rgba(40, 28, 16, 0.35),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Groblje — keep rollover visible while moving onto image; click = lightbox */
+.conteiner2 .pin2:hover + .pin2-popup,
+.conteiner2 .pin2-popup:hover {
+  display: block;
+  position: absolute;
+  transform: rotatez(4deg);
+  z-index: 40;
+}
+
+.conteiner2 .case11-groblje-lb {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.conteiner2 .case11-groblje-lb img {
+  display: block;
+  pointer-events: none;
+}
+
+/* Murder evidence hidden until that victim location was visited */
+.conteiner13 .case11-board-locked,
+.conteiner13 .pinfile1-popup.case11-board-locked {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Policija corkboard crime-scene polaroids — white edge + name caption */
+.conteiner13 .case11-cork-polaroid {
+  width: auto;
+  height: auto;
+}
+
+.conteiner13 .case11-cork-polaroid__card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+  max-width: 150px;
+  box-sizing: border-box;
+  background: #fff;
+  padding: 6px 6px 0;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(40, 28, 16, 0.18),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.conteiner13 .case11-cork-polaroid__card .case11-cork-photo {
+  display: block;
+  width: 100%;
+  max-width: 138px;
+  height: auto;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.conteiner13 .case11-cork-polaroid__cap {
+  display: block;
+  margin: 0;
+  padding: 0.35rem 0.25rem 0.55rem;
+  text-align: center;
+  color: #1a1410;
+  font: 600 0.7rem/1.15 "Segoe Print", "Comic Sans MS", "Bradley Hand", cursive;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.conteiner13 img.case11-cork-photo {
+  box-sizing: border-box;
+  background: #fff;
+  padding: 7px 7px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 0 1px rgba(40, 28, 16, 0.18),
+    0 3px 10px rgba(0, 0, 0, 0.35);
+}
+
+.conteiner13 img.case11-cork-photo.img-file1 {
+  padding: 14px 14px 36px;
+}
+
+/* Policija corkboard — hover zoom + stack (scoped; keeps pin positions) */
+.conteiner13 .pinfile1 {
+  transition: transform 0.18s ease;
+  transform-origin: center center;
+  cursor: zoom-in;
+}
+
+.conteiner13 .pinfile1:hover,
+.conteiner13 .pinfile1:focus-visible {
+  opacity: 1 !important;
+  transform: scale(1.15);
+  z-index: 80;
+  outline: none;
+}
+
+/* Replace old hover-popup preview with lightbox click */
+.conteiner13 .pinfile1:hover + .pinfile1-popup,
+.conteiner13 .pinfile1-popup {
+  display: none !important;
+}
+
+/* House cameras — packed column above izjava fan; .case11-fan coords untouched */
+.conteiner11 .case11-cams,
+.conteiner14 .case11-cams {
+  position: absolute;
+  left: -12%;
+  /* rose11dd: midpoint between +118 (bb) and +300 (cu) */
+  bottom: calc(6% + 209px);
+  width: 200px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.conteiner11 .case11-cam,
+.conteiner14 .case11-cam {
+  position: relative;
+  width: 150px;
+  pointer-events: none;
+}
+
+.conteiner11 .case11-cams .pinfile1,
+.conteiner14 .case11-cams .pinfile1 {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 150px;
+  height: auto;
+  min-height: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 1;
+  z-index: 1;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 0.15s ease;
+}
+
+.conteiner11 .case11-cams .pinfile1 img.file2,
+.conteiner14 .case11-cams .pinfile1 img.file2 {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  box-shadow: none;
+}
+
+/* Hover: scale only — no image swap */
+.conteiner11 .case11-cams .pinfile1:hover,
+.conteiner11 .case11-cams .pinfile1:focus-visible,
+.conteiner14 .case11-cams .pinfile1:hover,
+.conteiner14 .case11-cams .pinfile1:focus-visible {
+  opacity: 1 !important;
+  transform: scale(1.15);
+  outline: none;
+  filter: none;
+  z-index: 2;
+}
+
+.conteiner11 .case11-cams .pinfile1-popup,
+.conteiner14 .case11-cams .pinfile1-popup {
+  display: none !important;
+}
+
+/* Jovan DVR / monitor player + code entry */
+.case11-cam-pin {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 5, 4, 0.82);
+  padding: 1rem;
+}
+.case11-cam-pin.is-open {
+  display: flex;
+}
+.case11-cam-pin__stage {
+  position: relative;
+  width: min(1100px, 96vw);
+  max-height: 96vh;
+  line-height: 0;
+}
+.case11-cam-pin__dvr {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 96vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.case11-cam-pin__close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  z-index: 3;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f2e9d8;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.case11-cam-pin__close:hover {
+  background: rgba(0, 0, 0, 0.75);
+  color: #f9ce05;
+}
+/* Monitor screen region on jovan-dvr.jpg (1024×512) */
+.case11-cam-pin__screen {
+  position: absolute;
+  left: 49.2%;
+  top: 9.5%;
+  width: 39.5%;
+  height: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  box-sizing: border-box;
+  background: #050505;
+  color: #e8f0e4;
+  font-family: "Consolas", "Courier New", monospace;
+  overflow: hidden;
+}
+.case11-cam-pin__screen.is-unlocked {
+  padding: 0;
+  background: #000;
+}
+.case11-cam-pin__screen h2 {
+  margin: 0;
+  font-size: clamp(0.75rem, 1.6vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #7dff9a;
+  text-transform: uppercase;
+}
+.case11-cam-pin__hint {
+  margin: 0;
+  font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+  color: #9ab0a0;
+}
+.case11-cam-pin__row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+  width: 100%;
+  max-width: 16rem;
+}
+.case11-cam-pin__row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+  letter-spacing: 0.32em;
+  text-align: center;
+  padding: 0.4rem 0.45rem;
+  border: 1px solid #2f6b45;
+  border-radius: 2px;
+  background: #0a120e;
+  color: #7dff9a;
+  outline: none;
+}
+.case11-cam-pin__row input:focus {
+  border-color: #7dff9a;
+}
+.case11-cam-pin__row button {
+  font: inherit;
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #7dff9a;
+  border-radius: 2px;
+  background: #124028;
+  color: #7dff9a;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.case11-cam-pin__row button:hover {
+  background: #1a5a38;
+}
+.case11-cam-pin__msg {
+  min-height: 1em;
+  margin: 0;
+  font-size: clamp(0.65rem, 1.1vw, 0.8rem);
+  color: #ff6b5a;
+}
+.case11-cam-pin__feed {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+.case11-cam-pin__screen.is-unlocked .case11-cam-pin__gate {
+  display: none;
+}
+.case11-cam-pin__screen.is-unlocked .case11-cam-pin__feed {
+  display: block;
+}

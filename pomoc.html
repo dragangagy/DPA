@@ -3,7 +3,7 @@
    <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Free responsive business website template</title>
+      <title>DPA pomoć</title>
       <link rel="stylesheet" href="css/components.css">
       <link rel="stylesheet" href="css/icons.css">
       <link rel="stylesheet" href="css/responsee.css">
@@ -18,7 +18,6 @@
 
    	   	   <script>
 let slideIndex = 1;
-showSlides(slideIndex);
 
 function plusSlides(n) {
   showSlides(slideIndex += n);
@@ -44,13 +43,7 @@ function showSlides(n) {
   dots[slideIndex-1].className += " active";
 }
 </script>
-  <script>
-function checkPassword11() {
-                          var password = prompt("Unesite verifikacioni kod:");
-                          if (password === "221") { window.open("1-tehnologije-2.html");} 
-	                      else {alert("pogrešan kod. Pokušajte ponovo.");}
-                         }	   
-	   </script>
+  <!-- ST119 tech unlock lives on 1-tehnologije.html (in-page form, code 221). -->
 	   
 	   
 	   
@@ -210,7 +203,7 @@ img {vertical-align: middle;}
         <!-- Top Navigation -->
         <nav class="s-12 grid background-none background-primary-hightlight">
            <!-- logo -->
-           <a href="index.html" class="m-12 l-3 padding-2x logo">
+           <a href="index-main.html" class="m-12 l-3 padding-2x logo">
               <img src="img/logo.svg">
            </a>
            <div class="top-nav s-12 l-9"> 
@@ -237,7 +230,7 @@ img {vertical-align: middle;}
 
 <div id="library1" class="file">
 	  
-	    <a href=""><img class="book5" src="img/s1-10.jpg" onmouseover="this.src='case1/HINT.png'" onmouseout="this.src='img/s1-10.jpg'" alt="Book 3" title="">
+	    <a href=""><img class="book5" src="img/s1-10.jpg" onmouseover="this.src='case1/assets/HINT.png'" onmouseout="this.src='img/s1-10.jpg'" alt="Book 3" title="">
 	 </a>		
 	    
 		  </div>
@@ -245,9 +238,9 @@ img {vertical-align: middle;}
 		  
 		  
 	   <div class="s-12 text-center margin-bottom">
-          <p class="text-size-12">Copyright 2024, Gagygargamel Design - graphic </p>
+          <p class="text-size-12">Copyright 2024, G-lab Design - graphic </p>
           <p class="text-size-12">
-          <p><a class="text-size-12 text-primary-hover" href="http://www.myresponsee.com" title="Responsee - lightweight responsive framework">Design and coding by Gagygargamel Team</a>          
+          <p><a class="text-size-12 text-primary-hover" href="http://www.myresponsee.com" title="Responsee - lightweight responsive framework">Design and coding by G-lab Team</a>          
    </div>
 
        
@@ -256,5 +249,6 @@ img {vertical-align: middle;}
       <script type="text/javascript" src="owl-carousel/owl.carousel.js"></script>
       <script type="text/javascript" src="js/template-scripts.js"></script>
 
-   </body>
+   <script>document.addEventListener('DOMContentLoaded', function(){ if (typeof showSlides==='function') showSlides(slideIndex); });</script>
+</body>
 </html>

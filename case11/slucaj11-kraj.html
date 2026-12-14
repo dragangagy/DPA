@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>ROSE-922 — Ispovest</title>
+<link rel="stylesheet" href="mein.css?v=rose11dd">
+<style>
+  body.case11-ending {
+    background:
+      linear-gradient(180deg, rgba(0, 12, 16, 0.82), rgba(0, 18, 22, 0.92)),
+      url("../img/Bleeding%20Rose%201600%20x%201200.jpg?v=rose11dd") center / cover fixed no-repeat;
+    min-height: 100vh;
+  }
+  .ending-wrap {
+    width: min(920px, 96vw);
+    max-height: 72vh;
+    overflow: auto;
+    margin: 0 auto 20px;
+    padding: 28px 32px;
+    background: rgba(0, 20, 28, 0.92);
+    border: 2px solid #f9ce05;
+    border-radius: 12px;
+    color: #f2f2f2;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+  }
+  .ending-wrap h2 {
+    color: #f9ce05;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 0;
+  }
+  .ending-wrap p {
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  .ending-wrap .sign {
+    margin-top: 1.4em;
+    color: #f9ce05;
+    font-weight: 700;
+  }
+  .ending-badge {
+    color: #9fe8c8;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .ending-ask {
+    width: min(920px, 96vw);
+    margin: 0 auto 20px;
+    padding: 22px 28px;
+    background: rgba(28, 8, 10, 0.94);
+    border: 2px solid #e85a4f;
+    border-radius: 12px;
+    color: #f2f2f2;
+    text-align: center;
+  }
+  .ending-ask h2 {
+    color: #e85a4f;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 14px;
+    font-size: 1.2rem;
+  }
+  .ending-ask__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+  .ending-ask button {
+    min-width: 7rem;
+    padding: 12px 22px;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+  .ending-ask button[data-bomb="yes"] {
+    background: #0a4a3a;
+    color: #fff;
+    border: 1px solid #f9ce05;
+  }
+  .ending-ask button[data-bomb="no"] {
+    background: #3a1212;
+    color: #fff;
+    border: 1px solid #e85a4f;
+  }
+  .ending-ask button:hover { filter: brightness(1.08); }
+
+  .ending-actions {
+    text-align: center;
+    margin: 8px 0 40px;
+  }
+  .ending-actions a {
+    display: inline-block;
+    margin: 6px 8px;
+    padding: 10px 18px;
+    background: #0a4a3a;
+    color: #fff;
+    border: 1px solid #f9ce05;
+    border-radius: 4px;
+    text-decoration: none;
+    font: inherit;
+  }
+
+  /* DA → laptop + cryptex on monitor */
+  .case11-defuse {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: #0a1214;
+  }
+  .case11-defuse.is-open { display: flex; }
+
+  .case11-defuse__stage {
+    position: relative;
+    width: min(1100px, 98vw);
+    max-height: 96vh;
+  }
+  .case11-defuse__laptop {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 96vh;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+  }
+
+  /*
+   * Locked bake (rose11cg Chrome LS):
+   * cryptex {"x":42.8,"y":39.7,"scale":2}
+   * code    bake 65.5/57/1.15 then −½ visual width left → calc(65.5% - 8.05rem)
+   * !important + JS lock so leftover localStorage cannot shove HUDs.
+   */
+  .case11-defuse__hud {
+    position: absolute !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    transform-origin: center center !important;
+    z-index: 4;
+    pointer-events: auto;
+  }
+  .case11-defuse__hud--cryptex {
+    left: 42.8% !important;
+    top: 39.7% !important;
+    width: 11rem;
+    transform: translate(-50%, -50%) scale(2) !important;
+  }
+  .case11-defuse__hud--code {
+    /* half visual width (14rem × scale 1.15 / 2 = 8.05rem) left of bake center */
+    left: calc(65.5% - 8.05rem) !important;
+    top: 57% !important;
+    width: 14rem;
+    transform: translate(-50%, -50%) scale(1.15) !important;
+  }
+
+  .case11-cryptex {
+    position: relative;
+    width: 10rem;
+    aspect-ratio: 1 / 1;
+    flex: 0 0 auto;
+    margin: 0;
+    touch-action: none;
+    user-select: none;
+  }
+  .case11-cryptex__layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    background-repeat: no-repeat;
+    background-position: 50% 50%;
+    background-size: 100% 100%;
+    border-radius: 50%;
+    transform-origin: 50% 50%;
+    cursor: grab;
+  }
+  .case11-cryptex__layer:active { cursor: grabbing; }
+  .case11-cryptex__disk {
+    z-index: 1;
+    background-image: url("../img/case11-cryptex-disk.png?v=rose11dd");
+  }
+  .case11-cryptex__ring {
+    z-index: 2;
+    background-image: url("../img/case11-cryptex-ring.png?v=rose11dd");
+  }
+  .case11-defuse__panel {
+    width: 100%;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0.28rem 0.4rem 0.35rem;
+    background: rgba(8, 14, 20, 0.92);
+    border: 1px solid rgba(249, 206, 5, 0.45);
+    border-radius: 3px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    color: #f2f2f2;
+    z-index: 4;
+  }
+  .case11-defuse__panel h3 {
+    margin: 0 0 0.18rem;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #f9ce05;
+  }
+  .case11-defuse__panel input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.28rem 0.35rem;
+    margin: 0 0 0.22rem;
+    border: 1px solid #4a606a;
+    border-radius: 3px;
+    background: #0a171c;
+    color: #fff;
+    font: inherit;
+    font-size: 0.72rem;
+    text-align: center;
+  }
+  .case11-defuse__panel .row {
+    display: flex;
+    gap: 0.25rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .case11-defuse__panel button {
+    padding: 0.22rem 0.5rem;
+    border: 1px solid #f9ce05;
+    border-radius: 3px;
+    background: #0a4a3a;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.62rem;
+  }
+  .case11-defuse__panel button.case11-defuse__back {
+    background: #1a2430;
+    border-color: #6a7a84;
+  }
+  .case11-defuse__msg {
+    min-height: 0.85em;
+    margin: 0.18rem 0 0;
+    font-size: 0.58rem;
+    color: #ff8e8e;
+  }
+  .case11-defuse__msg.is-ok { color: #9fe8c8; }
+  .case11-defuse__fate {
+    display: none;
+    margin-top: 0.25rem;
+    padding-top: 0.25rem;
+    border-top: 1px solid rgba(249, 206, 5, 0.3);
+  }
+  .case11-defuse__fate.is-open { display: block; }
+  .case11-defuse__fate p {
+    margin: 0 0 0.2rem;
+    font-size: 0.58rem;
+    color: #9fe8c8;
+  }
+
+  .case11-defuse__close {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    z-index: 20;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid #f9ce05;
+    border-radius: 4px;
+    background: rgba(0, 20, 28, 0.85);
+    color: #fff;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  @media (max-width: 720px) {
+    .case11-defuse__hud--cryptex { width: 9rem; }
+    .case11-defuse__hud--code { width: 12rem; }
+    .case11-cryptex { width: 8rem; }
+  }
+
+  /* DA win / NE die — same stage size as code-entry laptop */
+  .case11-kraj-die,
+  .case11-kraj-win {
+    position: fixed;
+    inset: 0;
+    z-index: 3100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    box-sizing: border-box;
+    background: #0a1214;
+    margin: 0;
+    border: 0;
+  }
+  .case11-kraj-die.is-open,
+  .case11-kraj-win.is-open { display: flex; }
+  .case11-kraj-die__stage,
+  .case11-kraj-win__stage {
+    position: relative;
+    width: min(1100px, 98vw);
+    max-height: 96vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .case11-kraj-die__img,
+  .case11-kraj-win__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(96vh - 4.5rem);
+    object-fit: contain;
+    object-position: center;
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55));
+  }
+  .case11-kraj-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    justify-content: center;
+    z-index: 2;
+  }
+  .case11-kraj-actions a,
+  .case11-kraj-actions button {
+    display: inline-block;
+    padding: 0.55rem 1.1rem;
+    background: #0a4a3a;
+    color: #fff;
+    border: 1px solid #f9ce05;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .case11-kraj-actions a:hover,
+  .case11-kraj-actions button:hover {
+    filter: brightness(1.08);
+  }
+  .case11-kraj-actions a.case11-kraj-actions__archive {
+    background: #1a2430;
+    border-color: #6a7a84;
+  }
+</style>
+<script src="../js/case11-chronology.js?v=rose11dd"></script>
+</head>
+<body class="case11-ending">
+  <div class="box1">
+    <h1 class="name" style="font-family:onyx; font-size:56px;">ISPOVEST</h1>
+  </div>
+
+  <div class="ending-wrap">
+    <div class="ending-badge">ROSE-922 · Serijski ubica ruža · optužnica prihvaćena</div>
+    <h2>Pismo uhvaćenog ubice</h2>
+
+    <p>Zaista sam iznenađen što ste me uhvatili. Nisam očekivao da će me detektivi uhvatiti, ali ti si nekako. Pa čestitam, pretpostavljam. Ako moram da ti kažem sve, treba da počnem od samog početka — od detinjstva.</p>
+    <p>Živeo sam sa roditeljima. Moj tata je uvek bio hladan i ljut na nas i stalno bi tukao mene i moju majku. Tada sam imao oko 8 ili 9 godina. Moja jedina životna linija bila je mama. Znam da sam i ja bio njen. Mama je bila lepa kao anđeo. Svaki put kada sam je pogledao, mislio sam na nju kao na svog anđela zaštitnika. Do sada si sigurno shvatio zašto mrzim policajce… Moj tata je bio jedan.</p>
+    <p>Bio je april. Mama je počela da se buni protiv tate kad je videla kako mi zdravlje bledi iz dana u dan. Tuče su se dešavale sve češće. Onda je saznala da je tata vara. Kada se suočila s njim, bila je pretučena. Posle te noći samo je ćutala. Tata je počeo da se ne vraća kući danima. Jednog dana ga je pratila do kuće te žene. Nisam smeo da uđem s njom — rekla mi je da čekam napolju. Na nesreću, i tata je bio tamo. Čuo sam vriskove i mamu kako kaže: „Razvodim se od tebe.“ Izašla je, zgrabila me i krenuli smo brzo dalje. Posle par minuta se smirila, toliko je plakala — sećam se njenih natečenih crvenih očiju. Srce me je jako bolelo.</p>
+    <p>Tek što smo prolazili parkom video sam ruže. Zgrabio sam najlepšu i dao joj. Bila je zadovoljna. Njen osmeh je bio očaravajući. Tamo sam sebi obećao da ću joj od tada svaki dan donositi ružu. Bili smo na trotoaru, mislio sam da smo slobodni… Ali tata nas je pratio i udario mamu svojim policijskim autom u punoj brzini. Zato što je htela razvod. On ju je varao.</p>
+    <p>Moj lepi anđeo, moja jedina majka… Pala je na leđa, jedna ruka na srcu, druga otvorena u stranu sa mojom ružom na dlanu. Pogledala me poslednji put sa osmehom i umrla. Tog dana je postala moj anđeo zaštitnik. U isto vreme osetio sam tamu u sebi. Kasnijih godina bio sam u sirotištima, bežao, vraćan, nekako završio fakultet. Tata je bio u zatvoru, ali mu je kazna prepolovljena zahvaljujući kolegama policajcima. Ubio je neviniu ženu i dobio samo deo onoga što je zaslužio.</p>
+    <p>Sada da se vratim svojim anđelima koje sam ubio. Prvo sam ubio beskućnika pre mnogo godina — zamišljao sam oca. Nije dalo zadovoljstvo. Godinu dana kasnije staricu. Još uvek je nešto nedostajalo.</p>
+    <p>Morao sam da ponovim istoriju. Moje žrtve su morale biti žene koje su prevarili muževi. Ubio sam još tri žene. Onda sam došao ovde, u vikend naselje Omorika. Tražio sam mir, a našao sam baštu i ljude koje sam mogao da pratim. U botaničkoj bašti sam upoznavao komšije. Saznao sam da su Ana i Nada nezadovoljne brakovima. Posmatrao sam ih spolja i uverio se da su prevarene.</p>
+    <p>Odabrao sam Anu Korać kao prvu žrtvu. Ušunjao sam se u njenu kuću. Gledala je kroz prozor dok sam joj se približavao. Dok se okrenula, već sam bio na njoj sa nožem. Nisam hteo da umre brzo. Zaboravio sam rukavice i nisam hteo DNK trag — otišao sam u kuhinju po alkohol dok je nesvesno ležala. Očigledno se probudila i zvala muža. Kad sam je video sa telefonom, potrčao sam i ubo je još sedam puta. Obrišao sam kuću alkoholom, stavio rukavice i uredio telo kao mamino. Najsrećniji trenutak: položio sam ružu na prste i rekao: „Volim te, mama.“</p>
+    <p>Posle toga sam ubio Nadu Cvejović. Pratiti je nisam prestao otkad je Ana sišla sa liste. Njen muž je tog jutra pakovao opremu u auto — znali su da idu u šumu. Znao sam da Nada voli da šeta sama. Kad su skrenuli na zemljani put, povećao sam razmak. Čekao sam da uđu u šumu. Posle nekoliko minuta krenuo sam njihovim tragom. Šuma je bila gusta. Nada je ostavila muža da se prošeta sa slušalicama. Prišao sam s leđa, pokrio joj usta i zabio nož. Oslobodila se na sekund i ispustila vrisak. Ubio sam je brzo, položio je i stavio potpis ruže na otvorenu ruku. Uzeo sam joj ukosnicu kao suvenir. Nestao sam u šumi, zakopao nož i napustio lice mesta.</p>
+    <p>I Ema Šarić… Jednog dana u bašti Jelena je dovela Emu. Rekla je da je dečko vara i da se Ema loše oseća. Nisam ni morao da tražim sledeću žrtvu — došla je pravo kod mene. Pratio sam je do kuće i pratio tipa koji je dolazio pijan na njen prag. 7. aprila Ema je izašla na pijacu. Znao sam raspored, ušao sam i sakrio se. Kad se vratila, zgrabio sam je s leđa i ubo tri-četiri puta. Tad je zazvonilo na vratima. Spustio sam je — i nož sa njom. Nije bilo vremena. Izvadio sam ružu, stavio pored nje i rekao: „Laku noć, mama.“ Otišao sam kući i očistio se.</p>
+    <p>Imao sam još jednu ženu u mislima. Nije bila prevarena u tom trenutku, ali se uklapala u profil. Ostavio sam je za kraj. Pre nego što sam stigao do nje — uhvatili ste me.</p>
+    <p>Ne gubite vreme pokušavajući da pronađete Anine ukosnice. Stavio sam ih uz svoje suvenire od drugih anđela.</p>
+    <p>I sada, dok svi slave — imam još jednu vest. Ništa nije gotovo. Spremao sam iznenađenje za vas i za oca. Juče sam saznao da će tata biti smešten u starački dom, o trošku države. To li on zaslužuje posle svega? Naravno da ne. Kao sin ušao sam u dom, sakrio se, ušao u njegovu sobu i postavio bombu. Softverski inženjer sam — aktivirao sam odbrojavanje sa udaljenosti. Jedini način da je deaktivirate je preko mog računara — ako pogodite šifru.</p>
+    <p class="sign">Sinan Ašćerić</p>
+  </div>
+
+  <div class="ending-ask" id="case11-ask">
+    <h2>Deaktiviraj bombu?</h2>
+    <div class="ending-ask__choices">
+      <button type="button" data-bomb="yes">DA</button>
+      <button type="button" data-bomb="no">NE</button>
+    </div>
+  </div>
+
+  <div class="ending-actions">
+    <a href="slucaj11-1.html">Nazad na mapu Omorike</a>
+    <a href="policija.html">Policijska stanica</a>
+    <a href="../index-main.html">Tabla slučajeva</a>
+  </div>
+
+  <!-- DA: laptop BG + two free HUDs (cryptex / code) over whole screen -->
+  <div class="case11-defuse" id="case11-defuse" role="dialog" aria-modal="true" aria-label="Deaktivacija bombe">
+    <div class="case11-defuse__stage">
+      <button type="button" class="case11-defuse__close" id="case11-defuse-back" title="Zatvori" aria-label="Zatvori">×</button>
+      <img class="case11-defuse__laptop" src="../img/case11-ending-laptop.jpg?v=rose11dd" alt="Laptop uhvaćenog ubice">
+    </div>
+
+    <div class="case11-defuse__hud case11-defuse__hud--cryptex" id="case11-hud-cryptex">
+      <div class="case11-cryptex" id="case11-cryptex" aria-label="Kriptex — okreni krugove">
+        <div class="case11-cryptex__layer case11-cryptex__disk" data-layer="disk" role="slider" aria-label="Unutrašnji krug (slova)" tabindex="0"></div>
+        <div class="case11-cryptex__layer case11-cryptex__ring" data-layer="ring" role="slider" aria-label="Spoljašnji krug (simboli)" tabindex="0"></div>
+      </div>
+    </div>
+
+    <div class="case11-defuse__hud case11-defuse__hud--code" id="case11-hud-code">
+      <div class="case11-defuse__panel">
+        <h3>Unesi kod za deaktiviranje</h3>
+        <form id="case11-defuse-form" autocomplete="off">
+          <label for="case11-defuse-pass" style="position:absolute;left:-9999px">Kod</label>
+          <input id="case11-defuse-pass" type="text" spellcheck="false" placeholder="kod" aria-label="Kod za deaktivaciju bombe">
+          <div class="row">
+            <button type="submit">Deaktiviraj</button>
+          </div>
+        </form>
+        <p class="case11-defuse__msg" id="case11-defuse-msg" role="status"></p>
+        <div class="case11-defuse__fate" id="case11-fate">
+          <p>Bomba deaktivirana. Šta sa Sinanom?</p>
+          <div class="row">
+            <button type="button" data-fate="save">Na suđenje</button>
+            <button type="button" data-fate="leave">Bez milosti</button>
+          </div>
+          <p class="case11-defuse__msg" id="case11-fate-msg" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="case11-kraj-die" id="case11-kraj-die" role="dialog" aria-modal="true" aria-label="Kraj">
+    <div class="case11-kraj-die__stage">
+      <img class="case11-kraj-die__img" src="../img/case11-ne-kraj.jpg?v=rose11dd" alt="KRAJ">
+      <div class="case11-kraj-actions">
+        <button type="button" data-case11-restart>Igraj ispočetka</button>
+        <a class="case11-kraj-actions__archive" href="../index-main.html">Nazad u arhivu</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="case11-kraj-win" id="case11-kraj-win" role="dialog" aria-modal="true" aria-label="Kraj — bomba deaktivirana">
+    <div class="case11-kraj-win__stage">
+      <img class="case11-kraj-win__img" src="../img/case11-da-kraj.jpg?v=rose11dd" alt="KRAJ">
+      <div class="case11-kraj-actions">
+        <button type="button" data-case11-restart>Igraj ispočetka</button>
+        <a class="case11-kraj-actions__archive" href="../index-main.html">Nazad u arhivu</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  var PASS = "dedektifia2022";
+  var STEP = 360 / 26;
+  var ask = document.getElementById("case11-ask");
+  var defuse = document.getElementById("case11-defuse");
+  var die = document.getElementById("case11-kraj-die");
+  var win = document.getElementById("case11-kraj-win");
+  var form = document.getElementById("case11-defuse-form");
+  var input = document.getElementById("case11-defuse-pass");
+  var msg = document.getElementById("case11-defuse-msg");
+  var fate = document.getElementById("case11-fate");
+  var fateMsg = document.getElementById("case11-fate-msg");
+  var backBtn = document.getElementById("case11-defuse-back");
+  var angles = { disk: 0, ring: 0 };
+
+  function fold(s) {
+    return String(s || "").toLowerCase().replace(/\s+/g, "").trim();
+  }
+
+  /** Pin HUDs; override any leftover LS/inline drag. */
+  function lockHud(el, left, top, scale) {
+    if (!el) return;
+    el.style.setProperty("left", left, "important");
+    el.style.setProperty("top", top, "important");
+    el.style.setProperty(
+      "transform",
+      "translate(-50%, -50%) scale(" + scale + ")",
+      "important"
+    );
+    el.style.setProperty("transform-origin", "center center", "important");
+  }
+  lockHud(document.getElementById("case11-hud-cryptex"), "42.8%", "39.7%", 2);
+  /* code: rose11cg bake, then half visual width left (14rem × 1.15 / 2) */
+  lockHud(
+    document.getElementById("case11-hud-code"),
+    "calc(65.5% - 8.05rem)",
+    "57%",
+    1.15
+  );
+
+  function applyAngle(el, deg) {
+    el.style.transformOrigin = "50% 50%";
+    el.style.transform = "rotate(" + deg + "deg)";
+  }
+
+  function snap(deg) {
+    return Math.round(deg / STEP) * STEP;
+  }
+
+  function bindLayer(el, key) {
+    var dragging = false;
+    var startAngle = 0;
+    var origin = 0;
+
+    function center() {
+      var r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+
+    function pointerAngle(e) {
+      var c = center();
+      var x = (e.clientX != null ? e.clientX : e.touches[0].clientX) - c.x;
+      var y = (e.clientY != null ? e.clientY : e.touches[0].clientY) - c.y;
+      return (Math.atan2(y, x) * 180) / Math.PI;
+    }
+
+    function onDown(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragging = true;
+      origin = angles[key];
+      startAngle = pointerAngle(e);
+      el.setPointerCapture && e.pointerId != null && el.setPointerCapture(e.pointerId);
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var delta = pointerAngle(e) - startAngle;
+      angles[key] = origin + delta;
+      applyAngle(el, angles[key]);
+    }
+
+    function onUp() {
+      if (!dragging) return;
+      dragging = false;
+      angles[key] = snap(angles[key]);
+      applyAngle(el, angles[key]);
+    }
+
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        angles[key] = snap(angles[key] - STEP);
+        applyAngle(el, angles[key]);
+        e.preventDefault();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        angles[key] = snap(angles[key] + STEP);
+        applyAngle(el, angles[key]);
+        e.preventDefault();
+      }
+    });
+
+    applyAngle(el, angles[key]);
+  }
+
+  var diskEl = document.querySelector(".case11-cryptex__disk");
+  var ringEl = document.querySelector(".case11-cryptex__ring");
+  bindLayer(diskEl, "disk");
+  bindLayer(ringEl, "ring");
+
+  function openDefuse() {
+    defuse.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { input.focus(); }, 60);
+  }
+
+  function closeDefuse() {
+    defuse.classList.remove("is-open");
+    document.body.style.overflow = "";
+  }
+
+  function clearCase11Storage() {
+    try {
+      var lsKeys = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("case11-") === 0) lsKeys.push(k);
+      }
+      for (var j = 0; j < lsKeys.length; j++) {
+        localStorage.removeItem(lsKeys[j]);
+      }
+    } catch (err) {}
+    try {
+      var ssKeys = [];
+      for (var s = 0; s < sessionStorage.length; s++) {
+        var sk = sessionStorage.key(s);
+        if (sk && sk.indexOf("case11-") === 0) ssKeys.push(sk);
+      }
+      for (var t = 0; t < ssKeys.length; t++) {
+        sessionStorage.removeItem(ssKeys[t]);
+      }
+    } catch (err2) {}
+  }
+
+  function openDie() {
+    clearCase11Storage();
+    die.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openWin() {
+    clearCase11Storage();
+    closeDefuse();
+    win.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function resetCase11AndReplay() {
+    clearCase11Storage();
+    window.location.href = "slucaj11-1.html";
+  }
+
+  var restartBtns = document.querySelectorAll("[data-case11-restart]");
+  for (var r = 0; r < restartBtns.length; r++) {
+    restartBtns[r].addEventListener("click", function (e) {
+      e.preventDefault();
+      resetCase11AndReplay();
+    });
+  }
+
+  var buttons = ask.querySelectorAll("button[data-bomb]");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function (e) {
+      var choice = e.currentTarget.getAttribute("data-bomb");
+      if (choice === "yes") {
+        openDefuse();
+      } else {
+        openDie();
+        try { sessionStorage.setItem("case11-bomb-choice", "no"); } catch (err) {}
+      }
+    });
+  }
+
+  backBtn.addEventListener("click", closeDefuse);
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (fold(input.value) === PASS) {
+      msg.textContent = "Šifra tačna. Bomba deaktivirana.";
+      msg.className = "case11-defuse__msg is-ok";
+      input.disabled = true;
+      form.querySelector('button[type="submit"]').disabled = true;
+      try {
+        sessionStorage.setItem("case11-bomb-defused", "1");
+        sessionStorage.setItem("case11-bomb-choice", "yes");
+      } catch (err) {}
+      openWin();
+    } else {
+      msg.textContent = "Pogrešna šifra.";
+      msg.className = "case11-defuse__msg";
+      input.focus();
+    }
+  });
+
+  var fateBtns = fate.querySelectorAll("button[data-fate]");
+  for (var j = 0; j < fateBtns.length; j++) {
+    fateBtns[j].addEventListener("click", function (e) {
+      var choice = e.currentTarget.getAttribute("data-fate");
+      fateMsg.textContent =
+        choice === "save"
+          ? "Sinan ide pred sud. ROSE-922 zatvoren."
+          : "Bez milosti. ROSE-922 zatvoren.";
+      fateMsg.className = "case11-defuse__msg is-ok";
+      try { sessionStorage.setItem("case11-fate", choice); } catch (err) {}
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && defuse.classList.contains("is-open")) closeDefuse();
+  });
+
+  try {
+    if (sessionStorage.getItem("case11-bomb-defused") === "1") {
+      openWin();
+    }
+  } catch (err) {}
+})();
+</script>
+</body>
+</html>

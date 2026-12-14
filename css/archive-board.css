@@ -1,0 +1,539 @@
+/* DPA archive — clean sealed / open / blank drawer catalog */
+
+:root {
+  --wood-tex: url("../img/wood-grain-light-h.jpg");
+  --wood-shadow: #6a5840;
+  --paper-ink: #2a2218;
+  --catalog-gap: 5px;
+  /* Label slot relative to inset face (~96% of cell) */
+  --label-left: 24%;
+  --label-top: 16.5%;
+  --label-width: 51%;
+  --label-height: 24%;
+}
+
+.archive-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(90, 55, 20, 0.28), transparent 55%),
+    linear-gradient(180deg, #2a1a0c 0%, #1a1008 45%, #120c08 100%);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.archive-header {
+  border-bottom: 1px solid rgba(201, 160, 74, 0.28);
+  background: rgba(18, 12, 8, 0.55);
+}
+
+.archive-page > main {
+  flex: 1 0 auto;
+}
+
+.archive-intro {
+  max-width: 920px;
+  margin: 1.35rem auto 0.85rem;
+  padding: 0 1rem;
+  color: #e8d9c0;
+  text-align: center;
+}
+
+.archive-page .archive-intro h1,
+.background-dark .archive-intro h1 {
+  margin: 0 !important;
+  color: #e8c878 !important;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 1.55rem !important;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.archive-cabinet {
+  max-width: 1100px;
+  margin: 0 auto 1.5rem;
+  padding: 14px 14px 16px;
+  background-color: #b8a080;
+  background-image:
+    linear-gradient(180deg, rgba(255, 250, 235, 0.2), transparent 30%),
+    linear-gradient(180deg, rgba(50, 35, 18, 0.14), transparent 45%, rgba(50, 35, 18, 0.18) 100%),
+    var(--wood-tex),
+    linear-gradient(180deg, #d4c4a4 0%, #b8a080 55%, #8a7450 100%);
+  background-size: auto, auto, 420px 420px, auto;
+  background-position: center, center, 0 0, center;
+  background-blend-mode: soft-light, soft-light, soft-light, normal;
+  border: 3px solid #6a5840;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 6px rgba(130, 110, 75, 0.5),
+    inset 0 2px 0 rgba(255, 248, 230, 0.28),
+    inset 0 -3px 8px rgba(30, 20, 8, 0.25),
+    0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+.archive-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--catalog-gap);
+  align-items: stretch;
+  background: var(--wood-shadow);
+  box-shadow: inset 0 0 0 1px rgba(40, 24, 10, 0.55);
+}
+
+@media (max-width: 900px) {
+  .archive-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .archive-rail {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* —— Drawer cell —— */
+.drawer,
+.drawer-placeholder {
+  position: relative;
+  aspect-ratio: 1774 / 887;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(70, 50, 25, 0.4);
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #c4b08a;
+}
+
+.drawer-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  display: block;
+}
+
+/* DPA wax + rope seal — extreme top-right corner of each sealed drawer */
+.drawer-seal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  width: 34%;
+  height: auto;
+  max-height: 58%;
+  object-fit: contain;
+  object-position: top right;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+.drawer.is-unlocked .drawer-seal {
+  display: none;
+}
+
+.drawer.is-playable {
+  cursor: pointer;
+}
+
+.drawer.is-playable:hover {
+  box-shadow: inset 0 0 0 1px rgba(200, 160, 70, 0.35);
+}
+
+.drawer.is-locked {
+  cursor: default;
+}
+
+/* Blank closed: brass frame only — wood from blank face PNG (no CSS patch overlay) */
+.drawer.is-blank .drawer-label-slot {
+  pointer-events: none;
+  background: transparent;
+}
+
+/* Label text / code hot-spot over white paper (or empty frame for blank) */
+.drawer-label-slot {
+  position: absolute;
+  left: var(--label-left);
+  top: var(--label-top);
+  width: var(--label-width);
+  height: var(--label-height);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.42rem;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.drawer.is-playable .drawer-label-slot {
+  cursor: pointer;
+}
+
+.archive-page .drawer-title,
+.background-dark .drawer-title,
+.archive-page h3.drawer-title {
+  margin: 0 !important;
+  padding: 0.02rem 0.06rem;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 0.36rem;
+  line-height: 1.12;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--paper-ink) !important;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  display: block;
+}
+
+.drawer.is-locked .drawer-title {
+  color: rgba(42, 34, 24, 0.9) !important;
+}
+
+/* Code entry inside white label only */
+.drawer-label-code {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+}
+
+.drawer.is-open .drawer-label-code {
+  display: flex;
+}
+
+.drawer.is-open .drawer-title-prompt {
+  display: block;
+  margin: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(42, 34, 24, 0.88);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.drawer-label-code input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  height: 22px;
+  border: 1px solid rgba(90, 70, 30, 0.4);
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--paper-ink);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.drawer-label-code .plate-actions {
+  display: flex;
+  gap: 3px;
+}
+
+.drawer-label-code button {
+  flex: 1;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(90, 70, 30, 0.5);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #d4b56a, #a88438);
+  color: #2a1a08;
+  cursor: pointer;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.drawer-label-code button.plate-close {
+  flex: 0 0 22px;
+  width: 22px;
+  background: linear-gradient(180deg, #d8d0c4, #a89e90);
+  color: #3a3028;
+  font-size: 0.75rem;
+}
+
+.drawer-label-code .drawer-error {
+  min-height: 0.85em;
+  margin: 0;
+  color: #a04030;
+  font-size: 0.55rem;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* Zoom overlay */
+.drawer-zoom-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 5, 2, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+body.drawer-zoom-active .drawer-zoom-backdrop {
+  display: block;
+}
+
+/* Zoomed drawer — fills right/center of overlay */
+.drawer.is-open {
+  position: fixed;
+  z-index: 100;
+  left: auto;
+  right: 3vw;
+  top: 50%;
+  width: min(720px, 58vw);
+  height: auto;
+  aspect-ratio: 1774 / 887;
+  transform: translateY(-50%);
+  border: 2px solid rgba(90, 70, 35, 0.55);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(220, 180, 100, 0.25);
+  cursor: default;
+  overflow: hidden;
+}
+
+/* Keep DPA seal visible during code zoom until unlock removes it */
+
+/*
+ * Zoom plate — eroded inner white paper on drawer-face-plain (~29–71% x).
+ * Further ~8% side inset → content ~85% of raw paper width, clear of brass.
+ */
+.drawer.is-open .drawer-label-slot {
+  /* centered in eroded white window with clear side margin from brass */
+  left: 32.5%;
+  top: 16%;
+  width: 35%;
+  height: 21%;
+  padding: 0.14rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0.08rem;
+  overflow: hidden;
+  box-sizing: border-box;
+  position: absolute;
+}
+
+.drawer.is-open .drawer-title {
+  display: block !important;
+  flex: 0 1 auto;
+  width: 100%;
+  max-width: 100%;
+  font-size: 0.48rem !important;
+  line-height: 1.05 !important;
+  max-height: 2em;
+  overflow: hidden;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box;
+}
+
+.drawer.is-open .drawer-label-code {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  gap: 2px;
+  justify-content: center;
+  align-items: stretch;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.drawer.is-open .drawer-title-prompt {
+  display: none !important;
+}
+
+.drawer.is-open .drawer-label-code input[type="text"] {
+  display: block;
+  width: calc(100% - 4px);
+  max-width: calc(100% - 4px);
+  height: 32px;
+  padding: 0 4px;
+  margin: 0 auto;
+  font-size: 0.78rem;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+.drawer.is-open .drawer-label-code .plate-actions {
+  display: flex;
+  width: calc(100% - 4px);
+  max-width: calc(100% - 4px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  gap: 2px;
+  align-items: stretch;
+}
+
+.drawer.is-open .drawer-label-code button {
+  height: 28px;
+  font-size: 0.62rem;
+  line-height: 1;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.drawer.is-open .drawer-label-code button.submit-code {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.drawer.is-open .drawer-label-code button.plate-close {
+  display: none !important;
+}
+
+.drawer.is-open .drawer-label-code {
+  position: relative;
+}
+
+.drawer.is-open .drawer-label-code .drawer-error {
+  font-size: 0.42rem;
+  min-height: 0;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Hand + paper intro — bottom-left of zoom overlay */
+.drawer-zoom-intro {
+  position: fixed;
+  z-index: 105;
+  left: 1.5vw;
+  bottom: 2vh;
+  width: min(420px, 38vw);
+  pointer-events: none;
+}
+
+.drawer-zoom-hand {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+}
+
+/* Two blocks on the white sheet: case intro (top) + P.S. access note (bottom) */
+.drawer-zoom-intro-copy {
+  position: absolute;
+  left: 32%;
+  top: 9%;
+  width: 56%;
+  height: 72%;
+  margin: 0;
+  padding: 0.3rem 0.4rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  overflow: hidden;
+  color: #1a1520;
+  text-align: left;
+}
+
+.drawer-zoom-intro-copy,
+.drawer-zoom-intro-lead,
+.drawer-zoom-intro-ps,
+.drawer-zoom-intro-ps-label,
+.drawer-zoom-intro-ps-body {
+  font-family: "Caveat", "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive !important;
+}
+
+.drawer-zoom-intro-lead,
+.drawer-zoom-intro-ps {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.drawer-zoom-intro-lead {
+  flex: 0 1 auto;
+  font-size: clamp(1.05rem, 2vw, 1.45rem);
+}
+
+.drawer-zoom-intro-ps {
+  flex: 0 0 auto;
+  font-size: clamp(0.95rem, 1.7vw, 1.25rem);
+  padding-top: 0.35rem;
+  border-top: 1px solid rgba(40, 30, 20, 0.18);
+}
+
+.drawer-zoom-intro-ps-label {
+  font-weight: 600;
+  margin-right: 0.15em;
+}
+
+@media (max-width: 900px) {
+  .drawer.is-open {
+    right: 50%;
+    transform: translate(50%, -58%);
+    width: min(640px, 94vw);
+  }
+
+  .drawer-zoom-intro {
+    width: min(280px, 46vw);
+    bottom: 1vh;
+    left: 1vw;
+  }
+
+  .drawer-zoom-intro-lead {
+    font-size: 0.95rem;
+  }
+
+  .drawer-zoom-intro-ps {
+    font-size: 0.85rem;
+  }
+}
+
+.archive-page-footer {
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding: 1.25rem 1rem 1.1rem;
+  text-align: center;
+  color: rgba(200, 180, 140, 0.48);
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.archive-page-footer p {
+  margin: 0.15rem 0;
+}
+
+.archive-page-footer a {
+  color: rgba(200, 170, 80, 0.65);
+  text-decoration: none;
+}
+
+.archive-page-footer a:hover {
+  color: rgba(232, 200, 120, 0.85);
+}

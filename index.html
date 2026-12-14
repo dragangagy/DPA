@@ -13,7 +13,7 @@
 	   
 	    <style>
         
-        }
+      
         input {
             padding: 5px;
             margin: 10px;
@@ -82,6 +82,7 @@
         
 <!-- password SECTION -->
 		<div class="s-12 m-9 l-3 padding-2x margin-bottom background-dark">
+		    <img src="img/ID.png" width="1423" height="800"/>
                  
         </div>
  <!-- logo SECTION -->	
@@ -92,37 +93,15 @@
 			  
 			  
 			  <h2>Login</h2>
-    <form id="loginForm">
-      <input type="text" id="username" placeholder="IME">
-      <input type="password" id="password" placeholder="ID">
+    <form id="loginForm" action="index-main.html" method="get">
+      <input type="text" id="username" name="username" placeholder="ime" autocomplete="username">
+      <input type="password" id="password" name="password" placeholder="ID" autocomplete="current-password">
       <br>
-        <button type="button" onclick="checkLogin()" enter="checkLogin()">Login<br>
-        </button>
+      <button type="submit">Login</button>
+      <p id="loginError" role="alert" aria-live="polite" style="color:#ff8e8e;min-height:1.2em;margin:8px 0 0;"></p>
     </form>
 
-    <script>
-function checkLogin() {
-    var credentials = [
-        { username: "dragan", password: "16111982" },
-        { username: "viktorija", password: "1633214" },
-        { username: "suzana", password: "0091133" },
-		{ username: "dragana", password: "8871469" },
-        { username: "katarina", password: "3584325" },
-        // Add more usernames and passwords here
-    ];
-
-    var username = document.getElementById("username").value;
-    var password = document.getElementById("password").value;
-    
-    var validCredentials = credentials.find(cred => cred.username === username && cred.password === password);
-
-    if (validCredentials) {
-        window.location.href = "index-main.html";
-    } else {
-        alert("Invalid credentials. Please try again.");
-    }
-}
-</script>		  
+    <script src="js/loginScript.js"></script>
 			  
 			  
 			  
@@ -140,9 +119,9 @@ function checkLogin() {
 			
   <!-- Footer - bottom -->
         <div class="s-12 text-center margin-bottom">
-          <p class="text-size-12">Copyright 2024, Gagygargamel Design - graphic </p>
+          <p class="text-size-12">Copyright 2024, G-lab Design - graphic </p>
           <p class="text-size-12">
-          <p><a class="text-size-12 text-primary-hover" href="http://www.myresponsee.com" title="Responsee - lightweight responsive framework">Design and coding by Gagygargamel Team</a>          
+          <p><a class="text-size-12 text-primary-hover" href="http://www.myresponsee.com" title="Responsee - lightweight responsive framework">Design and coding by G-lab Team</a>          
           
         </div>
       </footer>

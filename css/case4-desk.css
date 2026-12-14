@@ -1,0 +1,3112 @@
+/* DENZ-121 — flat desk (all evidence, no envelopes) */
+
+body.fpi-desk-page.denz-flat-page {
+  margin: 0;
+  background: #0a0c0e;
+  min-height: 100vh;
+}
+
+body.denz-flat-page .fpi-desk-header {
+  position: relative;
+  z-index: 20;
+  background: rgba(6, 10, 12, 0.92);
+}
+
+body.denz-flat-page .fpi-desk-main {
+  padding: 0;
+  margin: 0;
+}
+
+.denz-desk-root,
+#denz-desk-root,
+#fpi-desk-root.denz-desk-root {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.5rem 0.25rem 1.25rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.2rem;
+  position: relative;
+}
+
+.denz-desk-root > .denz-desk-scene {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.denz-doc.is-layout-locked {
+  cursor: pointer;
+}
+
+.denz-doc.is-placeable {
+  cursor: grab;
+  /* Handles sit outside the box (rot/skew/resize) — must not clip */
+  overflow: visible !important;
+  box-sizing: border-box;
+  aspect-ratio: auto !important;
+  max-width: none;
+  max-height: none;
+}
+
+.denz-doc.is-editing {
+  outline: 1px dashed rgba(226, 196, 138, 0.85);
+  outline-offset: 2px;
+}
+
+.denz-doc.is-placeable .denz-doc__handle {
+  display: block !important;
+  z-index: 50;
+  pointer-events: auto !important;
+}
+
+.denz-doc__handle {
+  display: none;
+  position: absolute;
+  z-index: 50;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid #1a120c;
+  background: #e2c48a;
+  pointer-events: auto !important;
+  touch-action: none;
+  box-shadow: 0 0 0 2px rgba(255, 240, 200, 0.75);
+}
+
+.denz-doc__handle--se {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
+}
+
+.denz-doc__handle--nw {
+  left: -6px;
+  top: -6px;
+  cursor: nwse-resize;
+}
+
+.denz-doc__handle--ne {
+  right: -6px;
+  top: -6px;
+  cursor: nesw-resize;
+}
+
+.denz-doc__handle--sw {
+  left: -6px;
+  bottom: -6px;
+  cursor: nesw-resize;
+}
+
+.denz-doc__handle--n {
+  left: 50%;
+  top: -6px;
+  margin-left: -8px;
+  cursor: ns-resize;
+}
+
+.denz-doc__handle--s {
+  left: 50%;
+  bottom: -6px;
+  margin-left: -8px;
+  cursor: ns-resize;
+}
+
+.denz-doc__handle--e {
+  right: -6px;
+  top: 50%;
+  margin-top: -8px;
+  cursor: ew-resize;
+}
+
+.denz-doc__handle--w {
+  left: -6px;
+  top: 50%;
+  margin-top: -8px;
+  cursor: ew-resize;
+}
+
+/* Unlocked: don’t clip corner handles at scene edges */
+.denz-desk-scene.is-layout-unlocked {
+  overflow: visible;
+}
+
+.denz-doc__handle--rot {
+  left: 50%;
+  top: -18px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  cursor: grab;
+  background: #c4a06a;
+}
+
+.denz-doc__handle--rot::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 1px;
+  height: 8px;
+  background: #c4a06a;
+}
+
+.denz-doc__handle--skewx {
+  /* Offset from mid-edge (E) so width stretch stays reachable */
+  right: -5px;
+  top: 28%;
+  margin-top: -5px;
+  cursor: ew-resize;
+  background: #8eb4a0;
+}
+
+.denz-doc__handle--skewy {
+  /* Offset from mid-edge (S) so height stretch stays reachable */
+  left: 28%;
+  bottom: -5px;
+  margin-left: -5px;
+  cursor: ns-resize;
+  background: #8eb4a0;
+}
+
+@media (max-width: 960px) {
+  .denz-desk-root,
+  #denz-desk-root,
+  #fpi-desk-root.denz-desk-root {
+    padding-left: 0.25rem;
+    padding-right: 0.25rem;
+  }
+}
+
+.denz-desk-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 360px;
+  background-color: #1a1510;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(200, 170, 120, 0.35);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.denz-docs-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.denz-doc {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: grab;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  transform-origin: center center;
+  /* Must stay visible — overflow:hidden was the hover-zoom clip “ram” */
+  overflow: visible;
+  /* Outer stays axis-aligned; rotate/skew live on .denz-doc__face */
+  transform: none;
+}
+
+.denz-doc__face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  pointer-events: none;
+  /* Hover scale(1.15) must paint outside the pose box — no crop */
+  overflow: visible;
+}
+
+.denz-resize-hud {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 100000;
+  padding: 8px 12px;
+  font: 600 13px/1.3 Consolas, "Courier New", monospace;
+  color: #1a120c;
+  background: #e2c48a;
+  border: 2px solid #1a120c;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.denz-doc.denz-doc--stack {
+  overflow: visible;
+  box-shadow: none;
+  transition: filter 0.15s ease;
+}
+
+.denz-doc.denz-doc--stack:hover,
+.denz-doc.denz-doc--stack:focus-visible {
+  z-index: 900 !important;
+}
+
+.denz-doc.denz-doc--stack:hover .denz-doc__stack,
+.denz-doc.denz-doc--stack:focus-visible .denz-doc__stack {
+  transform: scale(var(--denz-desk-hover-zoom, 1.15));
+}
+
+.denz-doc.denz-doc--stack.is-dragging:hover .denz-doc__stack,
+.denz-doc.denz-doc--stack.is-editing:hover .denz-doc__stack {
+  transform: none;
+}
+
+/*
+ * ONE stretch path for all desk papers = razglednica (.denz-doc--photo).
+ * Img fills the frame; W/H resize stretches the bitmap (no letterbox).
+ */
+.denz-doc--photo {
+  overflow: visible;
+  /* Shadow lives on the img (drop-shadow) so it survives hover scale(1.15).
+     Outer box-shadow stayed on the unscaled AABB and looked like it vanished. */
+  box-shadow: none;
+  transition: filter 0.15s ease;
+}
+
+.denz-doc--photo > img,
+.denz-doc--photo .denz-doc__face > img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  object-position: center center;
+  background: #efe6d8;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+/*
+ * Desk hover overlay zoom stays at 1.15. Clip was face/doc overflow:hidden —
+ * those are visible now so the magnified img is not cropped.
+ */
+.denz-desk-root {
+  --denz-desk-hover-zoom: 1.15;
+}
+
+/* Let hover scale spill past the scene edge instead of a hard crop */
+.denz-desk-scene:has(.denz-doc:hover),
+.denz-desk-scene:has(.denz-doc:focus-visible) {
+  overflow: visible;
+}
+
+.denz-doc--photo:hover,
+.denz-doc--photo:focus-visible,
+.denz-doc--razglednica:hover,
+.denz-doc--razglednica:focus-visible {
+  z-index: 900 !important;
+}
+
+.denz-doc--photo:hover .denz-doc__face > img,
+.denz-doc--photo:focus-visible .denz-doc__face > img,
+.denz-doc--razglednica:hover .denz-doc__face > img,
+.denz-doc--razglednica:focus-visible .denz-doc__face > img {
+  transform: scale(var(--denz-desk-hover-zoom, 1.15));
+  /* Same filter on the scaled img — shadow rides with hover zoom */
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+}
+
+.denz-doc.is-placeable.denz-doc--photo:hover .denz-doc__face > img,
+.denz-doc.is-placeable.denz-doc--photo:focus-visible .denz-doc__face > img,
+.denz-doc.is-placeable.denz-doc--razglednica:hover .denz-doc__face > img,
+.denz-doc.is-placeable.denz-doc--razglednica:focus-visible .denz-doc__face > img,
+.denz-doc--photo.is-dragging:hover .denz-doc__face > img,
+.denz-doc--photo.is-editing:hover .denz-doc__face > img,
+.denz-doc--razglednica.is-dragging:hover .denz-doc__face > img,
+.denz-doc--razglednica.is-editing:hover .denz-doc__face > img {
+  transform: none !important;
+}
+
+/* Transparent PNG cutouts (obdukcija-sto, rolled mapa) — no cream/white mat */
+.denz-doc--cutout,
+.denz-doc--map-roll {
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+  transition: filter 0.15s ease;
+}
+
+/* Cutouts/map-roll: same fill-to-frame as razglednica (transparent bg kept) */
+.denz-doc--cutout > img,
+.denz-doc--map-roll > img,
+.denz-doc--cutout .denz-doc__face > img,
+.denz-doc--map-roll .denz-doc__face > img {
+  object-fit: fill !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-position: center center;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform-origin: center center;
+  transition: transform 0.16s ease;
+}
+
+.denz-doc--map-roll:hover,
+.denz-doc--map-roll:focus-visible {
+  z-index: 900 !important;
+  filter: drop-shadow(0 7px 16px rgba(0, 0, 0, 0.6));
+}
+
+.denz-doc--map-roll:hover .denz-doc__face > img,
+.denz-doc--map-roll:focus-visible .denz-doc__face > img {
+  transform: scale(var(--denz-desk-hover-zoom, 1.15));
+}
+
+.denz-doc.is-placeable.denz-doc--map-roll:hover .denz-doc__face > img,
+.denz-doc.is-placeable.denz-doc--cutout:hover .denz-doc__face > img {
+  transform: none !important;
+}
+
+.denz-doc--map-roll.is-dragging:hover > img,
+.denz-doc--map-roll.is-editing:hover > img {
+  transform: none;
+}
+
+.denz-doc:focus-visible {
+  outline: 2px solid #e2c48a;
+  outline-offset: 2px;
+}
+
+.denz-doc.is-dragging {
+  cursor: grabbing;
+}
+
+.denz-doc--stack .denz-doc__stack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 4rem;
+  transform-origin: center center;
+  transition: transform 0.16s ease;
+}
+
+.denz-doc--folder {
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+}
+
+.denz-doc__stack--folder {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.denz-doc__folder-face {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  object-position: center center;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Polaroid spil (case8 Prijatelji-style) */
+.denz-doc--polaroid-deck {
+  box-shadow: none;
+  overflow: visible;
+  background: transparent;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+.denz-doc--polaroid-deck.is-accuse-ready {
+  z-index: 40;
+}
+.denz-doc__accuse-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 148%;
+  height: 148%;
+  transform: translate(-50%, -52%) rotate(-4deg);
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+  filter: drop-shadow(0 1px 0 rgba(80, 0, 0, 0.35));
+}
+.denz-doc__accuse-prompt {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.55rem);
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: 5;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: "Segoe Print", "Comic Sans MS", "Bradley Hand", cursive;
+  font-size: clamp(1.15rem, 2.4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: #d32f2f;
+  text-shadow:
+    0 1px 0 rgba(80, 0, 0, 0.35),
+    0 0 10px rgba(0, 0, 0, 0.45);
+}
+.denz-doc--polaroid-deck:not(.is-accuse-ready) .denz-doc__accuse-prompt,
+.denz-doc--polaroid-deck:not(.is-accuse-ready) .denz-doc__accuse-ring {
+  display: none !important;
+}
+.denz-found.is-complete,
+.denz-found[hidden],
+.denz-side.is-accuse-ready,
+.denz-side[hidden] {
+  display: none !important;
+}
+
+.denz-doc__stack--polaroid-deck {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.denz-doc__polaroid-sheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #f4f0e6;
+  border: 3px solid #f7f2ea;
+  box-sizing: border-box;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  transform: translate(
+      calc((2 - var(--deck-i, 0)) * 4%),
+      calc((2 - var(--deck-i, 0)) * -3%)
+    )
+    rotate(calc((2 - var(--deck-i, 0)) * 3.2deg));
+  z-index: calc(10 - var(--deck-i, 0));
+}
+
+.denz-doc__polaroid-sheet img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill !important;
+  object-position: center center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.denz-doc__sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 92%;
+  height: 92%;
+  object-fit: fill !important;
+  object-position: center center;
+  background: transparent;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 100%;
+}
+
+.denz-doc__sheet--back {
+  left: 8%;
+  top: 2%;
+  transform: rotate(6deg);
+  z-index: 1;
+  opacity: 0.92;
+}
+
+.denz-doc__sheet--mid {
+  left: 4%;
+  top: 1%;
+  transform: rotate(-4deg);
+  z-index: 2;
+  opacity: 0.96;
+}
+
+.denz-doc__sheet--front {
+  left: 0;
+  top: 0;
+  transform: rotate(-1deg);
+  z-index: 3;
+}
+
+/*
+ * Egypt clue stack: razglednica + simboli each keep native aspect.
+ * Neither sheet is stretched into the other's box. Scroll stays on top, no cream mat.
+ * Selectors beat .denz-doc--cutout/.denz-doc--photo face>img fill path.
+ */
+.denz-doc--egypt-clue,
+.denz-doc--egypt-clue .denz-doc__face,
+.denz-doc--egypt-clue .denz-doc__stack--egypt {
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.denz-doc--egypt-clue .denz-doc__stack--egypt {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.denz-doc--egypt-clue.denz-doc--cutout .denz-doc__face .denz-doc__sheet--egypt-under,
+.denz-doc--egypt-clue.denz-doc--photo .denz-doc__face .denz-doc__sheet--egypt-under {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  object-position: center center;
+  transform: none;
+  z-index: 1;
+  opacity: 1;
+  background: transparent !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.denz-doc--egypt-clue.denz-doc--cutout .denz-doc__face .denz-doc__sheet--egypt-over,
+.denz-doc--egypt-clue.denz-doc--photo .denz-doc__face .denz-doc__sheet--egypt-over {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  /* Own aspect (810×371) — not stretched to postcard frame */
+  width: 92% !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: 810 / 371;
+  object-fit: contain !important;
+  object-position: center center;
+  transform: translate(-50%, -50%) rotate(-1.5deg);
+  z-index: 3;
+  opacity: 1;
+  background: transparent !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5));
+}
+
+.denz-doc--egypt-clue:hover .denz-doc__stack--egypt,
+.denz-doc--egypt-clue:focus-visible .denz-doc__stack--egypt {
+  transform: scale(var(--denz-desk-hover-zoom, 1.15));
+}
+
+.denz-doc--egypt-clue.is-dragging:hover .denz-doc__stack--egypt,
+.denz-doc--egypt-clue.is-editing:hover .denz-doc__stack--egypt {
+  transform: none;
+}
+
+/* Fan: cutout scroll — no cream/white mat behind symbols */
+.denz-fan__page--egypt-scroll {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.denz-fan__page--egypt-scroll img {
+  object-fit: contain !important;
+  background: transparent !important;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.denz-doc--polaroid .denz-doc__sheet {
+  border: 3px solid #f7f2ea;
+  box-sizing: border-box;
+}
+
+.denz-doc--phone .denz-doc__sheet {
+  border-radius: 0;
+}
+
+/*
+ * WhatsApp: one paperclipped print stack per phone (Dejan / Milan).
+ */
+.denz-doc--wa-stack,
+.denz-doc--wa-print {
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.denz-doc--wa-stack .denz-doc__face,
+.denz-doc--wa-print .denz-doc__face {
+  overflow: visible;
+}
+
+.denz-doc__stack--wa {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.42));
+}
+
+.denz-doc__sheet--wa {
+  width: 94%;
+  height: 94%;
+  border-radius: 0 !important;
+  background: #f4ebe0 !important;
+  box-shadow:
+    0 0 0 2px #f6f0e6,
+    0 0 0 3px rgba(110, 90, 60, 0.28);
+  filter: none;
+}
+
+/* 3-lista fan: symmetric offsets around front sheet */
+.denz-doc__sheet--wa.denz-doc__sheet--back {
+  left: 6%;
+  top: 2.5%;
+  transform: rotate(6deg);
+  z-index: 1;
+  opacity: 0.94;
+}
+
+.denz-doc__sheet--wa.denz-doc__sheet--mid {
+  left: -6%;
+  top: 2.5%;
+  transform: rotate(-6deg);
+  z-index: 2;
+  opacity: 0.97;
+}
+
+.denz-doc__sheet--wa.denz-doc__sheet--front {
+  left: 0;
+  top: 0;
+  transform: rotate(0deg);
+  z-index: 3;
+}
+
+/* Metal paperclip (spajalica) holding the print stack */
+.denz-doc__clip {
+  position: absolute;
+  top: -7%;
+  left: 38%;
+  width: 22%;
+  height: 26%;
+  z-index: 12;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 70'%3E%3Cpath d='M20 8c-6 0-10 4.2-10 10.2v28.5c0 7.4 5.2 12.3 10.8 12.3S32 54.1 32 46.7V22.4c0-4.2-2.6-6.8-6.2-6.8S20 18.2 20 22.4v22.8' fill='none' stroke='%23a8aeb8' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M20 8c-6 0-10 4.2-10 10.2v28.5c0 7.4 5.2 12.3 10.8 12.3S32 54.1 32 46.7V22.4c0-4.2-2.6-6.8-6.2-6.8S20 18.2 20 22.4v22.8' fill='none' stroke='%23e8ecf0' stroke-width='1.4' stroke-linecap='round' opacity='.85'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+.denz-doc--wa-stack:hover .denz-doc__stack--wa,
+.denz-doc--wa-stack:focus-visible .denz-doc__stack--wa {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
+}
+
+/* Desk labels off — tooltip via title on hover only */
+.denz-doc__cap,
+.denz-doc__count {
+  display: none !important;
+}
+
+.denz-doc--reveal.is-sealed {
+  filter: blur(5px) brightness(0.45);
+  opacity: 0.55;
+}
+
+/* Flat Međusobni odnosi — off desk until zum puzzle solved */
+.denz-doc--odnosa-gate.is-odnosa-hidden {
+  display: none !important;
+}
+
+/* Kutija + ključ cutouts — keep PNG aspect (black matte) */
+.denz-doc--kutija > img,
+.denz-doc--kutija .denz-doc__face > img,
+.denz-doc--kutija-key > img,
+.denz-doc--kutija-key .denz-doc__face > img {
+  object-fit: contain !important;
+}
+
+/* Kutija closed+open — no 1.15 hover overlay zoom */
+.denz-doc--kutija:hover,
+.denz-doc--kutija:focus-visible,
+.denz-doc--kutija.is-kutija-open:hover,
+.denz-doc--kutija.is-kutija-open:focus-visible {
+  z-index: auto !important;
+}
+
+.denz-doc--kutija:hover .denz-doc__face > img,
+.denz-doc--kutija:focus-visible .denz-doc__face > img,
+.denz-doc--kutija:hover > img,
+.denz-doc--kutija:focus-visible > img {
+  transform: none !important;
+}
+
+.denz-doc--kutija-key.is-dragging {
+  z-index: 900 !important;
+  cursor: grabbing;
+}
+
+/* Šolja + fleka cutouts */
+.denz-doc--solja > img,
+.denz-doc--solja .denz-doc__face > img,
+.denz-doc--fleka > img,
+.denz-doc--fleka .denz-doc__face > img {
+  object-fit: contain !important;
+}
+
+/* USB stick cutout — keep PNG aspect on clear wood */
+.denz-doc--usb > img,
+.denz-doc--usb .denz-doc__face > img {
+  object-fit: contain !important;
+}
+
+/* Fleka = drop target only — no hover zoom / glow / brightness */
+.denz-doc--fleka,
+.denz-doc--fleka:hover,
+.denz-doc--fleka:focus-visible {
+  z-index: auto !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5)) !important;
+  transition: none !important;
+}
+
+.denz-doc--fleka .denz-doc__face > img,
+.denz-doc--fleka > img,
+.denz-doc--fleka:hover .denz-doc__face > img,
+.denz-doc--fleka:focus-visible .denz-doc__face > img,
+.denz-doc--fleka:hover > img,
+.denz-doc--fleka:focus-visible > img {
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+.denz-doc--solja.is-dragging,
+.denz-doc--solja.is-solja-lifted {
+  z-index: 920 !important;
+  cursor: grabbing;
+}
+
+/* Solja snapped on fleka — fixed prop: no hover zoom / glow / move cursor */
+.denz-doc--solja.is-solja-on-fleka,
+.denz-doc--solja.is-solja-on-fleka:hover,
+.denz-doc--solja.is-solja-on-fleka:focus-visible {
+  z-index: auto !important;
+  cursor: default !important;
+  filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.5)) !important;
+  transition: none !important;
+  pointer-events: none;
+}
+
+.denz-doc--solja.is-solja-on-fleka .denz-doc__face > img,
+.denz-doc--solja.is-solja-on-fleka > img,
+.denz-doc--solja.is-solja-on-fleka:hover .denz-doc__face > img,
+.denz-doc--solja.is-solja-on-fleka:focus-visible .denz-doc__face > img,
+.denz-doc--solja.is-solja-on-fleka:hover > img,
+.denz-doc--solja.is-solja-on-fleka:focus-visible > img {
+  transform: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
+.denz-doc--kutija-key.is-key-revealed {
+  /* Cup lifted — key must paint above desk clutter under the mug */
+  z-index: 750 !important;
+}
+
+
+/* Lepeza lightbox */
+body.denz-fan-open {
+  overflow: hidden;
+}
+
+.denz-fan {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(4, 4, 6, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.denz-fan.is-behind-lb {
+  visibility: hidden !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
+.denz-fan__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.denz-fan__title {
+  margin: 0 0 0.75rem;
+  color: #e8d2a8;
+  font-size: 0.95rem;
+}
+
+/* WA print lepeza — paper sheets + numbered picks 1…4 */
+.denz-fan--wa .denz-fan__page--wa {
+  background: #f4ebe0;
+  box-shadow:
+    0 0 0 3px #f6f0e6,
+    0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+.denz-fan--wa .denz-fan__page--wa img {
+  object-fit: contain;
+  background: #f4ebe0;
+}
+
+.denz-fan--wa .denz-fan__labels {
+  gap: 0.65rem;
+}
+
+.denz-fan--wa .denz-fan__label {
+  min-width: 2.1rem;
+  font-weight: 700;
+}
+
+.denz-fan__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  width: min(96vw, 1100px);
+  min-height: min(78vh, 720px);
+}
+
+.denz-fan__pages {
+  position: relative;
+  margin: 0 auto;
+}
+
+/* Horizontal lepeza: 3 fixed seats (left / mid / right), no center collapse */
+.denz-fan__pages--spread {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Overlapping stack — sheets peek via offset + rotation (not a grid row) */
+.denz-fan__pages--stack {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Fascikla / many pages: scrollable card list */
+.denz-fan--list .denz-fan__stage {
+  width: min(96vw, 1180px);
+  min-height: auto;
+  max-height: 90vh;
+}
+
+.denz-fan__pages--list {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 96vw;
+  padding: 0.5rem 0.25rem 0.75rem;
+  scroll-snap-type: x proximity;
+}
+
+.denz-fan__page--card {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(28vw, 210px);
+  height: min(58vh, 300px);
+  display: flex;
+  flex-direction: column;
+  background: #f4efe6;
+  scroll-snap-align: start;
+}
+
+.denz-fan__page--card img {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  object-fit: cover;
+  object-position: top center;
+  pointer-events: none;
+}
+
+.denz-fan__card-cap {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  color: #2a2218;
+  background: rgba(255, 250, 240, 0.95);
+  text-align: center;
+}
+
+.denz-fan__page--card.is-front {
+  outline: 2px solid #e2c48a;
+  outline-offset: 2px;
+  transform: translateY(-4px);
+}
+
+.denz-fan__labels--list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  max-width: 96vw;
+}
+
+.denz-fan__label--text {
+  min-width: auto;
+  padding: 0.28rem 0.55rem;
+  border-radius: 2px;
+  font-size: 0.72rem;
+}
+
+.denz-fan__page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  background: #f4efe6;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  transform-origin: 50% 100%;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+  overflow: hidden;
+}
+
+.denz-fan__page--diary {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4));
+}
+
+.denz-fan__page.is-seat-1 {
+  transform: rotate(-5deg) translateY(6px);
+}
+
+.denz-fan__page.is-seat-2 {
+  transform: rotate(0.5deg) translateY(3px);
+}
+
+.denz-fan__page.is-seat-3 {
+  transform: rotate(5deg) translateY(6px);
+}
+
+/* Front keeps its seat — only lifts / flattens, never recenters over mid page */
+.denz-fan__page.is-seat-1.is-front {
+  transform: rotate(-2deg) translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+}
+
+.denz-fan__page.is-seat-2.is-front {
+  transform: rotate(0deg) translateY(-6px) scale(1.04);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+}
+
+.denz-fan__page.is-seat-3.is-front {
+  transform: rotate(2deg) translateY(-4px) scale(1.03);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+}
+
+.denz-fan__page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  background: #f4efe6;
+}
+
+.denz-fan__page--diary img {
+  background: transparent;
+  object-fit: contain;
+}
+
+/* Numbers 1 / 2 / 3 under diary seats; name row under fascikla */
+.denz-fan__labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.5rem;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.denz-fan__labels--names {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(96vw, 1100px);
+  overflow-x: auto;
+  padding: 0.15rem 0.25rem;
+}
+
+.denz-fan__label--name {
+  flex: 0 0 auto;
+  justify-self: auto;
+  min-width: auto;
+  border-radius: 2px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.denz-fan--folder .denz-fan__page--diary.is-front {
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.55));
+}
+
+.denz-fan__label {
+  justify-self: center;
+  min-width: 2rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 196, 138, 0.7);
+  background: rgba(18, 14, 12, 0.9);
+  color: #f0e6d8;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.denz-fan__label.is-active {
+  background: #5a3f28;
+  border-color: #e2c48a;
+  color: #fff8e8;
+}
+
+.denz-fan__label:hover,
+.denz-fan__label:focus-visible {
+  border-color: #e2c48a;
+  outline: none;
+}
+
+/* Checklist — outside desk-frame right edge, stretched to scene height */
+.denz-side {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.15rem 0.05rem 0.15rem 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.denz-found {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  color: #f0e6d8;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.denz-found__grid {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+}
+
+.denz-found__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.35rem;
+  height: 2.35rem;
+  box-sizing: border-box;
+  border: 2px solid rgba(200, 170, 120, 0.6);
+  background: rgba(20, 16, 12, 0.55);
+  pointer-events: none;
+}
+
+.denz-found__cell.is-done {
+  border-color: rgba(160, 200, 130, 0.85);
+  background: rgba(30, 42, 24, 0.75);
+}
+
+.denz-found__mark {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #9fd48a;
+  line-height: 1;
+}
+
+
+/* Lightbox — REAL clip frame was shrink-wrapped .denz-lb__viewport (~img fit box).
+   Stage + viewport are fullscreen; only the img soft-fits. Zoom/pan use full overlay. */
+html.denz-lb-open,
+body.denz-lb-open {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+body.denz-lb-open {
+  overflow: visible;
+}
+
+.denz-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(4, 4, 6, 0.92);
+  display: block;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  overflow: visible !important;
+  max-width: none !important;
+  max-height: none !important;
+  width: 100vw;
+  height: 100vh;
+}
+
+.denz-lb__stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0;
+  padding: 0;
+}
+
+.denz-lb__stage--pair {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.denz-lb__viewport {
+  position: absolute;
+  inset: 0;
+  /* FULLSCREEN hit/paint surface — was shrink-to-img (~610×864 “ram”) */
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Map+legend: same fullscreen surface (no fit-content shrink frame) */
+.denz-lb__viewport--pair {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Legend paper (~⅓) on the plan — no black ram, just soft paper shadow */
+.denz-lb__legend,
+.denz-lb__pip {
+  position: absolute !important;
+  z-index: 6 !important;
+  width: 33.333% !important;
+  max-width: 340px;
+  min-width: 140px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: none !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+  touch-action: none;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto;
+  user-select: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.denz-lb__legend.is-dragging,
+.denz-lb__pip.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  z-index: 8 !important;
+}
+
+.denz-lb__legend-img,
+.denz-lb__legend img,
+.denz-lb__pip img {
+  display: block !important;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+  visibility: visible !important;
+  -webkit-user-drag: none;
+}
+
+.denz-lb__viewport.is-panning {
+  cursor: grabbing;
+}
+
+.denz-lb__img {
+  display: block;
+  /* Soft initial fit only — wrappers must not clip; wheel scale paints past this */
+  max-width: min(98vw, 4800px);
+  max-height: min(96vh, 4800px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: auto;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  filter: none;
+  background: transparent;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+  overflow: visible !important;
+}
+
+/* WA 3 lista — same centered portrait frame on every sheet */
+.denz-lb--wa .denz-lb__img {
+  max-width: min(46vw, 420px);
+  max-height: min(88vh, 820px);
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.denz-lb__img.is-transparent {
+  background: transparent;
+  filter: none;
+  box-shadow: none;
+}
+
+.denz-lb__cap {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4rem;
+  transform: translateX(-50%);
+  margin: 0;
+  color: #e8d2a8;
+  font-size: 0.9rem;
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.denz-lb__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  margin: 0;
+  color: rgba(232, 210, 168, 0.65);
+  font-size: 0.72rem;
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.denz-lb__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+/* Polaroid deck zoom grid */
+body.denz-polaroid-grid-open {
+  overflow: hidden;
+}
+
+.denz-polaroid-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 2.6rem 1.2rem 1.4rem;
+  box-sizing: border-box;
+  background: rgba(6, 4, 2, 0.86);
+  overflow: auto;
+}
+
+.denz-polaroid-grid__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.denz-polaroid-grid__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.7rem 0.75rem;
+  width: min(980px, 96vw);
+}
+
+.denz-polaroid-grid__card {
+  margin: 0;
+  padding: 0.35rem 0.35rem 0.45rem;
+  background: #ebe4d6;
+  border-radius: 3px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.denz-polaroid-grid__card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 3.6;
+  object-fit: cover;
+  object-position: center top;
+  background: #d8d0c2;
+}
+
+.denz-polaroid-grid__name {
+  margin: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: #2a2218;
+}
+
+@media (max-width: 720px) {
+  .denz-polaroid-grid__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Međusobni odnosi — drag polaroids onto diagram circles */
+body.denz-odnosa-open {
+  overflow: hidden;
+}
+
+.denz-odnosa {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2.4rem 0.75rem 1rem;
+  box-sizing: border-box;
+  background: rgba(5, 4, 3, 0.92);
+  color: #f0e6d8;
+}
+
+.denz-odnosa__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.denz-odnosa__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #e8d2a8;
+}
+
+.denz-odnosa__hint {
+  margin: 0 0 0.35rem;
+  font-size: 0.78rem;
+  color: rgba(232, 210, 168, 0.7);
+  text-align: center;
+}
+
+.denz-odnosa__layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: min(1280px, 100%);
+  display: grid;
+  grid-template-columns: minmax(72px, 96px) minmax(0, 1fr) minmax(72px, 96px);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.denz-odnosa__rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.2rem 0;
+}
+
+.denz-odnosa__board-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.denz-odnosa__board {
+  position: relative;
+  width: min(100%, 920px);
+  max-height: calc(100vh - 7rem);
+  aspect-ratio: 819 / 545;
+  max-width: 100%;
+}
+
+.denz-odnosa__board-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Board box uses 819/545 — fill so slot % match ring pixels */
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.denz-odnosa__slots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.denz-odnosa__placed {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.denz-odnosa__slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.denz-odnosa__slot.is-filled {
+  /* occupied — polaroid lives on .denz-odnosa__placed */
+}
+
+.denz-odnosa__card {
+  margin: 0;
+  padding: 0.28rem 0.28rem 0.35rem;
+  background: #ebe4d6;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.denz-odnosa__card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 3.55;
+  object-fit: cover;
+  object-position: center top;
+  background: #d8d0c2;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.denz-odnosa__name {
+  margin: 0;
+  text-align: center;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  color: #2a2218;
+  font-weight: 600;
+}
+
+.denz-odnosa__card.is-dragging {
+  position: fixed;
+  margin: 0;
+  cursor: grabbing;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.denz-odnosa__card.is-returning {
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.denz-odnosa__card.is-placed {
+  /* Classic polaroid on board layer; left/top/width set in JS (% of board).
+     Padding must be px/em — % padding is vs board width and crushed the img to 0. */
+  position: absolute;
+  inset: auto;
+  height: auto;
+  padding: 3px 3px 0;
+  background: #f7f2e8;
+  border-radius: 2px;
+  cursor: default;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 3px 10px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  gap: 0;
+}
+
+.denz-odnosa.is-edit .denz-odnosa__card.is-placed {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.denz-odnosa.is-edit .denz-odnosa__card.is-placed.is-repositioning {
+  cursor: grabbing;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+.denz-odnosa__card.is-placed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center top;
+  background: #cfc7b8;
+}
+
+.denz-odnosa__card.is-placed .denz-odnosa__name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.55em;
+  margin: 0;
+  padding: 0.35em 0.2em 0.55em;
+  font-size: clamp(0.48rem, 1.35vw, 0.68rem);
+  line-height: 1.15;
+  font-weight: 600;
+  font-family: "Segoe Script", "Lucida Handwriting", "Apple Chancery", cursive;
+  letter-spacing: 0.01em;
+  color: #1f1a14;
+  background: #f7f2e8;
+}
+
+.denz-odnosa__card.is-solved {
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .denz-odnosa__layout {
+    grid-template-columns: minmax(56px, 70px) minmax(0, 1fr) minmax(56px, 70px);
+    gap: 0.35rem;
+  }
+
+  .denz-odnosa__name {
+    font-size: 0.55rem;
+  }
+}
+
+/* Nikola izjava → USB print → lična karta */
+body.denz-usb-open {
+  overflow: hidden;
+}
+
+.denz-usb-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(4, 4, 6, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.denz-usb-modal__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.denz-usb-modal__stage {
+  position: relative;
+  width: min(92vw, 920px);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.denz-usb-modal__img {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.denz-usb-modal__cloud {
+  position: relative;
+  max-width: min(92vw, 34rem);
+  margin: 0;
+  padding: 0.85rem 1.15rem;
+  border-radius: 1.35rem;
+  background: #f4ebe0;
+  color: #1f1a14;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.denz-usb-modal__cloud::after {
+  content: "";
+  position: absolute;
+  left: 1.4rem;
+  bottom: -10px;
+  border-width: 10px 8px 0 8px;
+  border-style: solid;
+  border-color: #f4ebe0 transparent transparent transparent;
+}
+
+.denz-usb-modal__gate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem 0.65rem;
+  max-width: min(92vw, 34rem);
+}
+.denz-usb-modal__gate-label {
+  flex: 1 1 100%;
+  margin: 0;
+  text-align: center;
+  color: #f5efe6;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.denz-usb-modal__code {
+  width: min(10rem, 42vw);
+  box-sizing: border-box;
+  border: 1px solid rgba(230, 210, 170, 0.45);
+  background: #14110e;
+  color: #f5efe6;
+  font-size: 1.15rem;
+  letter-spacing: 0.18em;
+  text-align: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 4px;
+}
+.denz-usb-modal__unlock,
+.denz-usb-modal__print {
+  appearance: none;
+  border: 1px solid rgba(230, 210, 170, 0.55);
+  background: #2a2218;
+  color: #f5efe6;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.7rem 1.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.denz-usb-modal__unlock:hover,
+.denz-usb-modal__unlock:focus-visible,
+.denz-usb-modal__print:hover,
+.denz-usb-modal__print:focus-visible {
+  background: #3a2f22;
+  outline: none;
+}
+.denz-usb-modal__err {
+  flex: 1 1 100%;
+  margin: 0;
+  min-height: 1.1em;
+  text-align: center;
+  color: #ffb4b4;
+  font-size: 0.85rem;
+}
+.denz-usb-modal__print[hidden] {
+  display: none !important;
+}
+
+.denz-desk-cloud {
+  position: fixed;
+  left: 50%;
+  bottom: 1.75rem;
+  z-index: 1400;
+  transform: translate(-50%, 12px);
+  max-width: min(92vw, 28rem);
+  padding: 0.85rem 1.2rem;
+  border-radius: 1.25rem;
+  background: #f4ebe0;
+  color: #1f1a14;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+}
+
+.denz-desk-cloud.is-in {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.denz-desk-cloud.is-out {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+}
+
+
+/* —— NoteAlarm tablet UI (NOTES.pdf → SR) —— */
+body.denz-notealarm-open {
+  overflow: hidden;
+}
+.denz-notealarm {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 6, 8, 0.82);
+  padding: 0;
+  box-sizing: border-box;
+  touch-action: none;
+  overflow: hidden;
+}
+.denz-notealarm__stage {
+  position: relative;
+  flex: 0 0 auto;
+  transform-origin: center center;
+  will-change: transform;
+  touch-action: none;
+  /* Stay visually centered in the flex overlay; scale only (no translate/pan). */
+  margin: 0 auto;
+}
+.denz-notealarm__device {
+  --na-shell: #12141a;
+  --na-bezel: #2a2e36;
+  /* Fixed design size — .denz-notealarm__stage scales to fit / zoom */
+  width: 390px;
+  height: 780px;
+  background: var(--na-shell);
+  border-radius: 36px;
+  border: 4px solid var(--na-bezel);
+  box-shadow:
+    0 22px 56px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+.denz-notealarm__notch {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 98px;
+  height: 22px;
+  border-radius: 14px;
+  background: #0a0b0e;
+  z-index: 4;
+  pointer-events: none;
+}
+.denz-notealarm__status {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 1.1rem 0.2rem;
+  color: #f4f1ea;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  z-index: 3;
+  position: relative;
+}
+.denz-notealarm__device.is-home .denz-notealarm__status {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.denz-notealarm__device:not(.is-home) .denz-notealarm__status {
+  background: #111318;
+}
+.denz-notealarm__chrome {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem 0.55rem;
+  background: #171a21;
+  color: #f5f2ea;
+}
+.denz-notealarm__chrome-title {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-size: 0.92rem;
+}
+.denz-notealarm__back,
+.denz-notealarm__x {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+.denz-notealarm__homebar {
+  flex: 0 0 auto;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  z-index: 3;
+}
+.denz-notealarm__homebar::after {
+  content: "";
+  width: 108px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+.denz-notealarm__device:not(.is-home) .denz-notealarm__homebar {
+  background: #111318;
+}
+.denz-notealarm__device:not(.is-home) .denz-notealarm__homebar::after {
+  background: rgba(255, 255, 255, 0.28);
+}
+.denz-notealarm__screen {
+  flex: 1 1 auto;
+  overflow: auto;
+  background: #f3efe6;
+  color: #1a1712;
+  position: relative;
+  touch-action: pan-y;
+}
+.denz-notealarm__device.is-home .denz-notealarm__screen,
+.denz-notealarm__device.is-lock .denz-notealarm__screen {
+  background: transparent;
+  overflow: hidden;
+}
+.denz-notealarm__device.is-lock .denz-notealarm__status {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  background: transparent;
+}
+.denz-notealarm__home {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 1rem 1.1rem;
+  box-sizing: border-box;
+}
+.denz-notealarm__wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 80% at 18% 12%, rgba(214, 168, 92, 0.55), transparent 55%),
+    radial-gradient(90% 70% at 88% 78%, rgba(46, 110, 122, 0.55), transparent 50%),
+    linear-gradient(165deg, #1b2733 0%, #3a2a22 42%, #0f171c 100%);
+}
+.denz-notealarm__wallpaper-glow {
+  position: absolute;
+  inset: 12% 8% auto;
+  height: 38%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 150, 0.22), transparent 70%);
+  filter: blur(8px);
+  animation: denz-na-glow 7s ease-in-out infinite alternate;
+}
+.denz-notealarm__wallpaper-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.03) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.04) 0 1px,
+      transparent 1px 4px
+    );
+  pointer-events: none;
+}
+@keyframes denz-na-glow {
+  from { transform: translateY(0) scale(1); opacity: 0.7; }
+  to { transform: translateY(10px) scale(1.05); opacity: 1; }
+}
+.denz-notealarm__lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 1rem 0.85rem;
+  box-sizing: border-box;
+}
+.denz-notealarm__lockclock {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  text-align: center;
+  margin: 1.6rem 0 1.4rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  animation: denz-na-fade 0.55s ease-out;
+}
+.denz-notealarm__device.is-lock .denz-notealarm__lockclock {
+  margin: 1.1rem 0 0.7rem;
+}
+.denz-notealarm__pin {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding-bottom: 0.35rem;
+  animation: denz-na-rise 0.5s ease-out;
+}
+.denz-notealarm__pin-label {
+  margin: 0;
+  color: #fff;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.denz-notealarm__pin-dots {
+  display: flex;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.1rem;
+}
+.denz-notealarm__pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  box-sizing: border-box;
+}
+.denz-notealarm__pin-dot.is-on {
+  background: #fff;
+}
+.denz-notealarm__pin-hint {
+  margin: 0.15rem 0 0.35rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.denz-notealarm__pin-err {
+  margin: 0;
+  min-height: 1em;
+  color: #ffb4b4;
+  font-size: 0.78rem;
+}
+.denz-notealarm__pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem 1.1rem;
+  width: min(250px, 78%);
+  margin-top: 0.2rem;
+}
+.denz-notealarm__pin-key {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.denz-notealarm__pin-key:hover,
+.denz-notealarm__pin-key:focus-visible {
+  background: rgba(255, 255, 255, 0.26);
+}
+.denz-notealarm__pin-spacer {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto;
+}
+.denz-notealarm__pin.is-shake {
+  animation: denz-na-shake 0.4s ease;
+}
+@keyframes denz-na-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  50% { transform: translateX(8px); }
+  75% { transform: translateX(-5px); }
+}
+.denz-notealarm__lockclock-time {
+  font-size: 3.2rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.denz-notealarm__lockclock-date {
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+  opacity: 0.88;
+}
+.denz-notealarm__apps {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.95rem 0.4rem;
+  padding: 0.4rem 0.15rem 0.6rem;
+  animation: denz-na-rise 0.55s ease-out;
+}
+.denz-notealarm__app {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+}
+.denz-notealarm__app-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s ease;
+}
+.denz-notealarm__app:hover .denz-notealarm__app-icon,
+.denz-notealarm__app:focus-visible .denz-notealarm__app-icon {
+  transform: translateY(-2px) scale(1.04);
+}
+.denz-notealarm__app-icon--planer {
+  background: linear-gradient(160deg, #f0b35a, #c45d2a);
+  color: #fff8ef;
+}
+.denz-notealarm__app-icon--notes {
+  background: linear-gradient(160deg, #f6e7a8, #e0c45a);
+  color: #4a3a12;
+}
+.denz-notealarm__app-icon--diary {
+  background: linear-gradient(160deg, #6ea8c9, #2f5f86);
+  color: #eef6fb;
+}
+.denz-notealarm__app-icon--wa {
+  background: linear-gradient(160deg, #5ad67a, #128c7e);
+  color: #fff;
+}
+.denz-notealarm__app-icon--photos {
+  background: linear-gradient(160deg, #f2a3b8, #7b5ea7);
+  color: #fff;
+}
+.denz-notealarm__app-icon--ig {
+  background: linear-gradient(145deg, #f9ce34 0%, #ee2a7b 45%, #6228d7 100%);
+  color: #fff;
+}
+.denz-notealarm__app-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+@keyframes denz-na-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes denz-na-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+/* —— Beleške (masonry + tabs + green FAB) —— */
+.denz-notealarm__device.is-notes-app .denz-notealarm__status {
+  background: #fff;
+  color: #2c2c2c;
+  text-shadow: none;
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__chrome {
+  background: #fff;
+  color: #2a2a2a;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__back,
+.denz-notealarm__device.is-notes-app .denz-notealarm__x {
+  background: transparent;
+  color: #333;
+  font-size: 1.15rem;
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__chrome-title {
+  color: #222;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__screen {
+  background: #f7f7f5;
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__homebar {
+  background: #f7f7f5;
+}
+.denz-notealarm__device.is-notes-app .denz-notealarm__homebar::after {
+  background: rgba(0, 0, 0, 0.28);
+}
+.denz-notealarm__notes {
+  position: relative;
+  padding: 0.35rem 0.55rem 3.4rem;
+  box-sizing: border-box;
+  min-height: 100%;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.denz-notealarm__notes-tabs {
+  display: flex;
+  gap: 0.15rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.45rem;
+  margin-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+.denz-notealarm__notes-tabs::-webkit-scrollbar {
+  display: none;
+}
+.denz-notealarm__notes-tab {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #6a6a6a;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.55rem 0.45rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.denz-notealarm__notes-tab.is-active {
+  color: #2faf4a;
+  border-bottom-color: #2faf4a;
+}
+.denz-notealarm__notes-masonry {
+  column-count: 2;
+  column-gap: 0.45rem;
+}
+.denz-notealarm__note-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 0.45rem;
+  border-radius: 12px;
+  padding: 0.55rem 0.55rem 0.65rem;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: #1f1f1f;
+}
+.denz-notealarm__note-card--rose {
+  background: #f7c9c6;
+}
+.denz-notealarm__note-card--butter {
+  background: #f3d56a;
+}
+.denz-notealarm__note-card--lilac {
+  background: #d9c8f0;
+}
+.denz-notealarm__note-card--white {
+  background: #fff;
+}
+.denz-notealarm__note-card--mint {
+  background: #c8e8d4;
+}
+.denz-notealarm__note-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.3rem;
+}
+.denz-notealarm__note-card-ico {
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+.denz-notealarm__note-card-tag {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.45);
+  letter-spacing: 0.02em;
+}
+.denz-notealarm__note-card-title {
+  margin: 0 0 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.denz-notealarm__note-card-body {
+  margin: 0;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  color: #2a2a2a;
+}
+.denz-notealarm__note-check {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.denz-notealarm__note-check li {
+  position: relative;
+  padding: 0.18rem 0 0.18rem 1.15rem;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+.denz-notealarm__note-check li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.28rem;
+  width: 0.72rem;
+  height: 0.72rem;
+  border: 1.5px solid rgba(0, 0, 0, 0.45);
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+.denz-notealarm__notes-fab {
+  position: absolute;
+  left: 50%;
+  bottom: 0.55rem;
+  transform: translateX(-50%);
+  width: 3.1rem;
+  height: 3.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #2faf4a;
+  color: #fff;
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(47, 175, 74, 0.45);
+  z-index: 2;
+}
+.denz-notealarm__notes-fab:hover,
+.denz-notealarm__notes-fab:focus-visible {
+  background: #279a40;
+}
+
+/* —— Kalendar / Planer (month grid + detail card) —— */
+.denz-notealarm__device.is-calendar-app .denz-notealarm__status {
+  background: #ff6a00;
+  color: #fff;
+  text-shadow: none;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__chrome {
+  background: #ff6a00;
+  color: #fff;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__back,
+.denz-notealarm__device.is-calendar-app .denz-notealarm__x {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__chrome-title {
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__screen {
+  background: #fff;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__homebar {
+  background: #fff;
+}
+.denz-notealarm__device.is-calendar-app .denz-notealarm__homebar::after {
+  background: rgba(0, 0, 0, 0.28);
+}
+.denz-notealarm__planner {
+  position: relative;
+  padding: 0.35rem 0.45rem 0.75rem;
+  box-sizing: border-box;
+  min-height: 100%;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #1a1a1a;
+}
+.denz-notealarm__cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.35rem 0.25rem 0.5rem;
+}
+.denz-notealarm__cal-month {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.denz-notealarm__cal-nav-btn {
+  border: 0;
+  background: transparent;
+  color: #333;
+  font-size: 1.35rem;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.denz-notealarm__cal-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.denz-notealarm__cal-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.1rem;
+  padding: 0 0.1rem 0.25rem;
+}
+.denz-notealarm__cal-dow-cell {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #222;
+}
+.denz-notealarm__cal-dow-cell.is-accent {
+  color: #ff6a00;
+}
+.denz-notealarm__cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.12rem;
+  padding-bottom: 4.6rem;
+}
+.denz-notealarm__cal-cell {
+  border: 0;
+  background: transparent;
+  min-height: 3.55rem;
+  padding: 0.15rem 0.1rem;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.1rem;
+}
+.denz-notealarm__cal-cell:disabled,
+.denz-notealarm__cal-cell.is-other {
+  cursor: default;
+  opacity: 0.4;
+}
+.denz-notealarm__cal-cell-num {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  align-self: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+}
+.denz-notealarm__cal-cell.is-selected .denz-notealarm__cal-cell-num {
+  background: #6b4cff;
+  color: #fff;
+}
+.denz-notealarm__cal-tag {
+  display: block;
+  font-size: 0.48rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 4px;
+  padding: 0.08rem 0.18rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.denz-notealarm__cal-tag--pink {
+  background: #e85a8c;
+}
+.denz-notealarm__cal-tag--teal {
+  background: #2aa8a0;
+}
+.denz-notealarm__cal-tag--orange {
+  background: #f08a2a;
+}
+.denz-notealarm__cal-tag--green {
+  background: #3cb86a;
+}
+.denz-notealarm__cal-detail {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  background: #fff;
+  border: 1.5px solid #6b4cff;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(40, 20, 80, 0.18);
+  padding: 0.55rem 0.65rem;
+  box-sizing: border-box;
+  max-height: 38%;
+  overflow: auto;
+}
+.denz-notealarm__cal-detail.is-empty {
+  border-color: rgba(0, 0, 0, 0.12);
+  box-shadow: none;
+}
+.denz-notealarm__cal-detail-empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #777;
+  text-align: center;
+}
+.denz-notealarm__cal-detail-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.15rem 0;
+  border-left: 4px solid #6b4cff;
+  padding-left: 0.55rem;
+  margin-left: -0.15rem;
+}
+.denz-notealarm__cal-detail-inner.is-more {
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.denz-notealarm__cal-detail-check {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: #6b4cff;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 0.1rem;
+}
+.denz-notealarm__cal-detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.denz-notealarm__cal-detail-meta strong {
+  font-size: 0.78rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.denz-notealarm__cal-detail-meta span {
+  font-size: 0.68rem;
+  color: #666;
+}
+.denz-notealarm__diary {
+  padding: 1rem;
+}
+.denz-notealarm__diary h3 {
+  margin: 0 0 0.75rem;
+  text-align: center;
+}
+.denz-notealarm__doc {
+  border: 1px solid rgba(40, 30, 20, 0.2);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.denz-notealarm__doc.is-open {
+  border-color: #2eb45a;
+}
+.denz-notealarm__doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+.denz-notealarm__diary-gate {
+  border: 1px solid rgba(40, 30, 20, 0.2);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin: 0.65rem 0 0.85rem;
+}
+.denz-notealarm__diary-gate input,
+.denz-notealarm__doc input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(40, 30, 20, 0.25);
+  border-radius: 6px;
+  margin-bottom: 0.4rem;
+}
+.denz-notealarm__diary-gate button,
+.denz-notealarm__doc button {
+  border: 0;
+  background: #2f6fad;
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.4rem 0.7rem;
+  cursor: pointer;
+}
+.denz-notealarm__doc img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.5rem;
+  border-radius: 4px;
+}
+.denz-notealarm__doc-body {
+  margin: 0.35rem 0 0;
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #2a2218;
+}
+.denz-notealarm__hint {
+  font-size: 0.78rem;
+  opacity: 0.75;
+  margin: 0.35rem 0 0;
+}
+.denz-notealarm__err {
+  color: #a02828;
+  font-size: 0.78rem;
+  margin: 0.25rem 0 0;
+}
+.denz-notealarm__wa {
+  padding: 0.65rem 0.55rem 1rem;
+  background: #efeae2;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.denz-notealarm__wa h3 {
+  margin: 0.2rem 0.55rem 0.75rem;
+  font-size: 1.05rem;
+}
+.denz-notealarm__wa-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border: 0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.65rem 0.7rem;
+  margin-bottom: 0.45rem;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.denz-notealarm__wa-av {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #25d366;
+  color: #fff;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+.denz-notealarm__wa-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.denz-notealarm__wa-meta strong {
+  font-size: 0.92rem;
+}
+.denz-notealarm__wa-meta span {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.denz-notealarm__wa-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.denz-notealarm__wa-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.denz-notealarm__photos {
+  padding: 0.75rem 0.7rem 1.1rem;
+  background: #14161c;
+  color: #f2efe8;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.denz-notealarm__photos h3 {
+  margin: 0.15rem 0.2rem 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.denz-notealarm__photo {
+  margin: 0;
+  background: #1d2129;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+.denz-notealarm__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.denz-notealarm__photo figcaption {
+  padding: 0.55rem 0.7rem 0.65rem;
+  font-size: 0.82rem;
+  opacity: 0.85;
+}
+.denz-notealarm__ig {
+  padding: 0;
+  background: #fafafa;
+  color: #121212;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.denz-notealarm__ig-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.85rem 0.55rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+.denz-notealarm__ig-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.denz-notealarm__ig-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.denz-notealarm__ig-who strong {
+  font-size: 0.95rem;
+}
+.denz-notealarm__ig-who span {
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+.denz-notealarm__ig-tabs {
+  font-size: 0.72rem;
+  opacity: 0.55;
+}
+.denz-notealarm__ig-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #ddd;
+  flex: 0 0 auto;
+}
+.denz-notealarm__ig-avatar--sm {
+  width: 28px;
+  height: 28px;
+}
+.denz-notealarm__ig-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0 0 1.1rem;
+}
+.denz-notealarm__ig-post {
+  background: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+.denz-notealarm__ig-post-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+}
+.denz-notealarm__ig-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #e8e8e8;
+}
+.denz-notealarm__ig-meta {
+  padding: 0.45rem 0.75rem 0.75rem;
+}
+.denz-notealarm__ig-likes {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.denz-notealarm__ig-cap {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
+.denz-notealarm__ig-comments {
+  margin-top: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+.denz-notealarm__ig-comment {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #1a1a1a;
+}
+.denz-notealarm__ig-comment strong {
+  font-weight: 700;
+  margin-right: 0.2rem;
+}
+.denz-notealarm__ig--search {
+  padding: 0.85rem 0.9rem 1.2rem;
+  background: #fafafa;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.denz-notealarm__ig-search-head {
+  margin-bottom: 0.85rem;
+}
+.denz-notealarm__ig-search-head strong {
+  font-size: 1.05rem;
+}
+.denz-notealarm__ig-search {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+.denz-notealarm__ig-search input {
+  flex: 1;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #efefef;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.92rem;
+}
+.denz-notealarm__ig-search button {
+  border: 0;
+  background: #121212;
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.denz-notealarm__ig-err {
+  color: #c62828;
+  font-size: 0.78rem;
+  margin: 0.55rem 0 0;
+  min-height: 1.1em;
+}
+.denz-notealarm__ig-hint {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  opacity: 0.55;
+}
+
+/* —— Confession ending: empty desk + paper, then fullscreen text —— */
+body.denz-confession-open {
+  overflow: hidden;
+}
+.denz-desk-root.is-confession-end {
+  min-height: 70vh;
+  background: transparent;
+}
+.denz-desk-scene--ending {
+  cursor: default;
+}
+.denz-ending-paper {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 5;
+  width: min(26%, 13.5rem);
+  aspect-ratio: 210 / 297;
+  transform: translate(-50%, -50%) rotate(-2.5deg);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: #f3ead8;
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 32px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.denz-ending-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.denz-ending-paper:focus-visible {
+  outline: 2px solid #d32f2f;
+  outline-offset: 4px;
+}
+.denz-confession {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  background: rgba(18, 14, 10, 0.72);
+}
+.denz-confession__close {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  color: #f4eee4;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.denz-confession__paper {
+  width: min(42rem, 94vw);
+  max-height: min(88vh, 920px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 1.4rem 1.55rem 1.8rem;
+  background: #f3ead8;
+  color: #1c1712;
+  border: 2px double rgba(40, 30, 18, 0.55);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+.denz-confession__agency {
+  margin: 0;
+  color: #8b1e1e;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.denz-confession__case {
+  margin: 0.2rem 0 0.85rem;
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+.denz-confession__title {
+  margin: 0 0 0.85rem;
+  font-size: 1.55rem;
+  letter-spacing: 0.04em;
+}
+.denz-confession__body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.denz-confession__choices {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: rgba(20, 16, 12, 0.92);
+  border: 1px solid rgba(244, 238, 228, 0.2);
+  border-radius: 10px;
+  min-width: min(20rem, 90vw);
+}
+.denz-confession__kraj {
+  margin: 0 0 0.35rem;
+  color: #f4eee4;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.denz-confession__btn {
+  border: 0;
+  min-width: 12rem;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: #2f6fad;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.denz-confession__btn--ghost {
+  background: transparent;
+  border: 1px solid rgba(244, 238, 228, 0.45);
+  color: #f4eee4;
+}
+.denz-polaroid-grid__accuse {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.35rem 0.4rem;
+  background: #8b1e1e;
+  color: #fff;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
