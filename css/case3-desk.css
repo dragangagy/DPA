@@ -1,138 +1,270 @@
-/* ALPS-303 stub desk — minimal layout; replace when real desk art arrives */
-.alps-stub-page .fpi-desk-main {
-  min-height: 70vh;
-  padding: 1.5rem 1.25rem 3rem;
-  background:
-    linear-gradient(180deg, rgba(24, 32, 48, 0.04), rgba(24, 32, 48, 0.12)),
-    #e8eef4;
+/* ALPS-303 — piano desk (DENZ-style flat surface + lightbox) */
+
+body.fpi-desk-page.alps-piano-page {
+  margin: 0;
+  background: #0a0c0e;
+  min-height: 100vh;
+}
+
+body.alps-piano-page .fpi-desk-header {
+  position: relative;
+  z-index: 20;
+  background: rgba(6, 10, 12, 0.92);
+}
+
+body.alps-piano-page .fpi-desk-main {
+  padding: 0;
+  margin: 0;
+}
+
+.alps-desk-root.denz-desk-root {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.35rem 0.35rem 1.25rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.alps-desk-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 1rem;
+  padding: 0.35rem 0.55rem;
+  color: #e8d2a8;
+  font: 500 0.88rem/1.3 Barlow, sans-serif;
+}
+
+.alps-desk-badge strong {
+  letter-spacing: 0.06em;
+  color: #f3e2b8;
+}
+
+.alps-desk-back {
+  margin-left: auto;
+  color: #e2c48a;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.alps-desk-back:hover,
+.alps-desk-back:focus-visible {
+  text-decoration: underline;
+}
+
+.denz-desk-scene.alps-piano-scene {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 360px;
+  background-color: #120e0a;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(200, 170, 120, 0.35);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.denz-docs-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.denz-doc {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center center;
+  overflow: visible;
+  transform: none;
+}
+
+.denz-doc.is-layout-locked {
+  cursor: pointer;
+}
+
+.denz-doc__face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.denz-doc--photo {
+  overflow: visible;
+  box-shadow: none;
+}
+
+.denz-doc--photo .denz-doc__face > img {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  object-position: center center;
+  background: #efe6d8;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center center;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+  transition: transform 0.16s ease, filter 0.16s ease;
 }
 
 .alps-desk-root {
-  max-width: 42rem;
-  margin: 0 auto;
+  --denz-desk-hover-zoom: 1.12;
 }
 
-.alps-stub {
-  background: #f7f4ee;
-  border: 1px solid rgba(40, 50, 70, 0.18);
-  padding: 1.25rem 1.35rem 1.5rem;
-  box-shadow: 0 10px 28px rgba(20, 30, 50, 0.08);
+.denz-desk-scene:has(.denz-doc:hover),
+.denz-desk-scene:has(.denz-doc:focus-visible) {
+  overflow: visible;
 }
 
-.alps-stub__code {
-  margin: 0 0 0.35rem;
-  font: 600 0.75rem/1.2 Barlow, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6a3a2a;
+.denz-doc--photo:hover,
+.denz-doc--photo:focus-visible {
+  z-index: 900 !important;
 }
 
-.alps-stub__title {
-  margin: 0 0 0.75rem;
-  font: 700 1.55rem/1.2 Barlow, sans-serif;
-  color: #1c2433;
+.denz-doc--photo:hover .denz-doc__face > img,
+.denz-doc--photo:focus-visible .denz-doc__face > img {
+  transform: scale(var(--denz-desk-hover-zoom, 1.12));
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
 }
 
-.alps-stub__lead {
-  margin: 0 0 1.1rem;
-  font: 400 0.98rem/1.45 Barlow, sans-serif;
-  color: #2a3344;
+/* Lightbox (DENZ subset) */
+html.denz-lb-open,
+body.denz-lb-open {
+  overscroll-behavior: none;
+  touch-action: none;
 }
 
-.alps-stub__slots {
-  list-style: none;
-  margin: 0 0 1.25rem;
+body.denz-lb-open {
+  overflow: visible;
+}
+
+.denz-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(4, 4, 6, 0.92);
+  display: block;
   padding: 0;
-  display: grid;
-  gap: 0.45rem;
-}
-
-.alps-stub__slot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
-  align-items: baseline;
-  padding: 0.55rem 0.65rem;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px dashed rgba(40, 50, 70, 0.22);
-  font: 500 0.9rem/1.3 Barlow, sans-serif;
-}
-
-.alps-stub__path {
-  font-weight: 400;
-  color: #5a6578;
-  font-size: 0.82rem;
-}
-
-.alps-stub__todos h2 {
-  margin: 0 0 0.4rem;
-  font: 700 0.95rem/1.2 Barlow, sans-serif;
-  color: #6a3a2a;
-}
-
-.alps-stub__todos ul {
-  margin: 0 0 1.25rem;
-  padding-left: 1.15rem;
-  font: 400 0.9rem/1.45 Barlow, sans-serif;
-  color: #2a3344;
-}
-
-.alps-stub__people,
-.alps-stub__phase {
-  margin: 0 0 1.1rem;
-}
-
-.alps-stub__people h2,
-.alps-stub__phase h2 {
-  margin: 0 0 0.4rem;
-  font: 700 0.95rem/1.2 Barlow, sans-serif;
-  color: #6a3a2a;
-}
-
-.alps-stub__people ul,
-.alps-stub__phase ul {
-  margin: 0 0 0.65rem;
-  padding-left: 1.15rem;
-  font: 400 0.9rem/1.45 Barlow, sans-serif;
-  color: #2a3344;
-}
-
-.alps-stub__gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.55rem;
-  margin: 0.35rem 0 0.25rem;
-}
-
-.alps-stub__fig {
   margin: 0;
-  background: #fff;
-  border: 1px solid rgba(40, 50, 70, 0.16);
-  padding: 0.25rem;
+  box-sizing: border-box;
+  overflow: visible !important;
+  width: 100vw;
+  height: 100vh;
 }
 
-.alps-stub__fig img {
+.denz-lb__stage {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
+  height: 100%;
+  overflow: visible !important;
+  margin: 0;
+  padding: 0;
+}
+
+.denz-lb__viewport {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.denz-lb__viewport.is-panning {
+  cursor: grabbing;
+}
+
+.denz-lb__img {
+  display: block;
+  max-width: min(98vw, 4800px);
+  max-height: min(96vh, 4800px);
+  width: auto;
   height: auto;
-  max-height: 14rem;
   object-fit: contain;
+  background: transparent;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
 }
 
-.alps-stub__note {
-  margin: 0 0 1rem;
-  font: 500 0.88rem/1.4 Barlow, sans-serif;
-  color: #5a3a2e;
+.denz-lb__img.is-transparent {
+  background: transparent;
 }
 
-.alps-stub__back {
-  display: inline-block;
-  font: 600 0.92rem/1.2 Barlow, sans-serif;
-  color: #6a3a2a;
-  text-decoration: none;
+.denz-lb__cap {
+  position: absolute;
+  left: 50%;
+  bottom: 2.4rem;
+  transform: translateX(-50%);
+  margin: 0;
+  color: #e8d2a8;
+  font-size: 0.9rem;
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
 }
 
-.alps-stub__back:hover,
-.alps-stub__back:focus-visible {
-  text-decoration: underline;
+.denz-lb__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0.85rem;
+  transform: translateX(-50%);
+  margin: 0;
+  color: rgba(232, 210, 168, 0.65);
+  font-size: 0.72rem;
+  z-index: 4;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.denz-lb__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(230, 210, 170, 0.5);
+  background: rgba(20, 16, 12, 0.85);
+  color: #f5efe6;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+}
+
+@media (max-width: 720px) {
+  .denz-desk-scene.alps-piano-scene {
+    aspect-ratio: 4 / 5;
+    min-height: 520px;
+  }
 }
